@@ -1,0 +1,1328 @@
+
+<h2 class="sr-only">InfraGuard AI — Global infrastructure risk intelligence dashboard with live weather, city search, comparison, and PDF export</h2>
+
+<style>
+/* ===== INFRAGUARD AI — DARK THEME OVERHAUL ===== */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Override Claude's CSS vars with our own dark palette */
+:root, .wrap, .wrap * {
+  --ig-bg0: #111318;
+  --ig-bg1: #181c23;
+  --ig-bg2: #1e2330;
+  --ig-bg3: #252d3d;
+  --ig-border: rgba(255,255,255,0.08);
+  --ig-border2: rgba(255,255,255,0.12);
+  --ig-text1: #eef2f8;
+  --ig-text2: #8b95a8;
+  --ig-text3: #545e72;
+  --ig-accent: #3b82f6;
+  --ig-accent2: #f59e0b;
+  --ig-green: #22c55e;
+  --ig-red: #ef4444;
+  --ig-orange: #f97316;
+  --ig-glow: rgba(59,130,246,0.15);
+}
+
+/* Force the entire widget onto our dark theme */
+.wrap {
+  background: var(--ig-bg0) !important;
+  padding: 0 !important;
+  min-height: 100vh;
+  font-family: 'Space Grotesk', sans-serif !important;
+  color: var(--ig-text1) !important;
+}
+
+/* Override all Claude theme variables */
+.wrap, .wrap * {
+  --color-background-primary: var(--ig-bg1) !important;
+  --color-background-secondary: var(--ig-bg2) !important;
+  --color-border-tertiary: var(--ig-border) !important;
+  --color-border-secondary: var(--ig-border2) !important;
+  --color-text-primary: var(--ig-text1) !important;
+  --color-text-secondary: var(--ig-text2) !important;
+  --color-text-tertiary: var(--ig-text3) !important;
+  --border-radius-lg: 14px !important;
+  --border-radius-md: 10px !important;
+}
+
+/* Global font override */
+.wrap, .wrap * {
+  font-family: 'Space Grotesk', sans-serif !important;
+}
+
+/* JetBrains Mono for numeric values */
+.wrap .mc .v,
+.wrap .dt-time,
+.wrap .score-n,
+.wrap .sv2,
+.wrap .sav-big,
+.wrap .csv {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+</style>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--color-text-primary);letter-spacing:-.3px}
+.brand-sub{font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:5px;padding:3px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:20px;font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);font-family:'DM Sans',sans-serif}
+.dt-block{text-align:right}
+.dt-time{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.dt-date{font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif}
+.tabs{display:flex;gap:3px;background:var(--color-background-secondary);padding:3px;border-radius:var(--border-radius-md);margin-bottom:12px}
+.tab{flex:1;padding:6px 4px;font-size:11px;font-weight:500;cursor:pointer;border-radius:5px;text-align:center;color:var(--color-text-secondary);border:none;background:transparent;transition:all .15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.tab.on{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary);font-weight:500}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.mc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;position:relative;overflow:hidden}
+.mc .v{font-size:20px;font-weight:500;color:var(--color-text-primary);line-height:1.1;font-family:'Syne',sans-serif}
+.mc .l{font-size:11px;color:var(--color-text-secondary);margin-top:3px;font-family:'DM Sans',sans-serif}
+.mc .s{font-size:10px;color:var(--color-text-tertiary);margin-top:1px;font-family:'DM Sans',sans-serif}
+.mc .ch{position:absolute;top:8px;right:8px;font-size:10px;font-weight:500;padding:2px 6px;border-radius:20px;font-family:'DM Sans',sans-serif}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;font-family:'DM Sans',sans-serif}
+.bok{background:#EAF3DE;color:#27500A}.bmd{background:#FAEEDA;color:#412402}.bhi{background:#FCEBEB;color:#791F1F}.bcr{background:#F7C1C1;color:#501313}
+@media(prefers-color-scheme:dark){.bok{background:#27500A;color:#C0DD97}.bmd{background:#412402;color:#FAC775}.bhi{background:#791F1F;color:#F7C1C1}.bcr{background:#501313;color:#F09595}}
+.h3{font-size:10px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em;font-family:'DM Sans',sans-serif}
+.ib{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 8px;font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);text-align:center;transition:all .15s;user-select:none;font-family:'DM Sans',sans-serif}
+.ib:hover{background:var(--color-background-secondary)}
+.ib.on{border:1.5px solid #185FA5;background:#E6F1FB;color:#0C447C}
+@media(prefers-color-scheme:dark){.ib.on{background:#0C447C;color:#B5D4F4;border-color:#378ADD}}
+.sb{flex:1;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 7px;font-size:11px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);text-align:center;transition:all .15s;user-select:none;font-family:'DM Sans',sans-serif}
+.sb.on{border:1.5px solid #BA7517;background:#FAEEDA;color:#412402}
+@media(prefers-color-scheme:dark){.sb.on{background:#412402;color:#FAC775;border-color:#EF9F27}}
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.srow label{font-size:12px;color:var(--color-text-secondary);min-width:78px;font-family:'DM Sans',sans-serif}
+.srow input[type=range]{flex:1}
+.srow .sv{font-size:12px;font-weight:500;min-width:42px;text-align:right;color:var(--color-text-primary);font-family:'Syne',sans-serif}
+.rec{border-left:3px solid #185FA5;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:7px 10px;background:var(--color-background-secondary);margin-bottom:7px;font-size:12px;line-height:1.5;color:var(--color-text-primary);font-family:'DM Sans',sans-serif}
+.rec .rt{font-weight:500;font-size:10px;color:var(--color-text-secondary);display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.rbar-w{height:5px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden;margin-top:3px}
+.rbar{height:100%;border-radius:3px;transition:width .5s}
+.div{height:0.5px;background:var(--color-border-tertiary);margin:10px 0}
+.abtn{width:100%;padding:9px;border-radius:var(--border-radius-md);border:none;font-size:12px;font-weight:500;cursor:pointer;background:#185FA5;color:#fff;margin-top:8px;transition:background .15s;font-family:'DM Sans',sans-serif}
+.abtn:hover{background:#0C447C}
+.abtn:active{transform:scale(.98)}
+.gbtn{width:100%;padding:8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:12px;font-weight:500;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);margin-top:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+.gbtn:hover{background:var(--color-background-secondary)}
+.score-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.score-wrap svg{transform:rotate(-90deg)}
+.score-ctr{position:absolute;text-align:center;pointer-events:none}
+.score-n{font-size:24px;font-weight:500;color:var(--color-text-primary);line-height:1;font-family:'Syne',sans-serif}
+.score-s{font-size:10px;color:var(--color-text-secondary)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ldot{width:6px;height:6px;border-radius:50%;background:#1D9E75;display:inline-block;animation:pulse 2s infinite;flex-shrink:0}
+.inp{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:12px;margin-bottom:8px;font-family:'DM Sans',sans-serif}
+.inp:focus{outline:none;border-color:#378ADD}
+select.inp{cursor:pointer}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-input{width:100%;padding:8px 36px 8px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;font-family:'DM Sans',sans-serif}
+.search-input:focus{outline:none;border-color:#185FA5}
+.search-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--color-text-tertiary)}
+.search-results{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);max-height:200px;overflow-y:auto;display:none;margin-top:4px}
+.sr-item{padding:8px 12px;cursor:pointer;font-size:12px;border-bottom:0.5px solid var(--color-border-tertiary);font-family:'DM Sans',sans-serif;color:var(--color-text-primary)}
+.sr-item:hover{background:var(--color-background-secondary)}
+.sr-item:last-child{border-bottom:none}
+.sr-item .sr-sub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.cmp-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;flex:1}
+.cmp-head{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;font-family:'Syne',sans-serif}
+.cmp-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-family:'DM Sans',sans-serif}
+.cmp-row:last-child{border-bottom:none}
+.cmp-row .cl{color:var(--color-text-secondary)}
+.zone-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.zone-badge{font-size:11px;padding:3px 10px;border-radius:20px;cursor:pointer;font-family:'DM Sans',sans-serif;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .15s}
+.zone-badge.on{font-weight:500}
+.cr-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;font-family:'DM Sans',sans-serif}
+.cr-row:last-child{border-bottom:none;font-weight:500;font-size:13px;padding-top:8px}
+.cr-row .lbl{color:var(--color-text-secondary)}
+.tl-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tl-lbl{font-size:12px;color:var(--color-text-secondary);min-width:120px;font-family:'DM Sans',sans-serif}
+.tl-bw{flex:1;height:5px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.tl-b{height:100%;border-radius:3px;transition:width .5s}
+.sav-big{font-size:24px;font-weight:500;color:#1D9E75;line-height:1;font-family:'Syne',sans-serif}
+.sav-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:3px;font-family:'DM Sans',sans-serif}
+#leaflet-map{height:340px;border-radius:var(--border-radius-md)}
+.city-panel{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;margin-top:10px;display:none}
+.city-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+.cstat{background:var(--color-background-primary);border-radius:var(--border-radius-md);padding:7px 9px;border:0.5px solid var(--color-border-tertiary)}
+.cstat .csn{font-size:10px;color:var(--color-text-secondary);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em;font-family:'DM Sans',sans-serif}
+.cstat .csv{font-size:14px;font-weight:500;color:var(--color-text-primary);font-family:'Syne',sans-serif}
+.map-leg{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--color-text-secondary);flex-wrap:wrap;align-items:center;font-family:'DM Sans',sans-serif}
+.map-leg span{display:flex;align-items:center;gap:4px}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sc{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px}
+.sc .sn{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px;font-family:'DM Sans',sans-serif}
+.sc .sv2{font-size:15px;font-weight:500;color:var(--color-text-primary);font-family:'Syne',sans-serif}
+.sc .st{font-size:10px;margin-top:2px;font-family:'DM Sans',sans-serif}
+.expbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:12px;font-weight:500;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);transition:all .15s;font-family:'DM Sans',sans-serif;margin-top:8px}
+.expbtn:hover{background:var(--color-background-secondary)}
+.live-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:20px;background:#EAF3DE;color:#27500A;font-weight:500;font-family:'DM Sans',sans-serif}
+@media(prefers-color-scheme:dark){.live-pill{background:#173404;color:#C0DD97}}
+.sect-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--color-text-primary);margin-bottom:10px}
+</style>
+
+<!-- ===== INFRAGUARD DARK THEME ENHANCEMENT ===== -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.wrap{background:#111318!important;padding:16px!important;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 24px 80px rgba(0,0,0,.6)}
+.hdr{background:#181c23!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;padding:14px 18px!important;box-shadow:0 2px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)!important}
+.brand-name{font-family:'Space Grotesk',sans-serif!important;font-size:17px!important;font-weight:700!important;color:#eef2f8!important;letter-spacing:-.4px!important}
+.brand-sub{color:#8b95a8!important;font-size:11px!important;font-family:'Space Grotesk',sans-serif!important}
+.pill{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:20px!important;font-size:11px!important;font-weight:500!important;padding:4px 11px!important;font-family:'Space Grotesk',sans-serif!important}
+.dt-time{font-family:'JetBrains Mono',monospace!important;font-size:20px!important;font-weight:600!important;color:#eef2f8!important}
+.dt-date{color:#8b95a8!important;font-size:11px!important}
+.mc{background:#1e2330!important;border-radius:12px!important;padding:14px!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05)!important}
+.mc .v{font-family:'JetBrains Mono',monospace!important;font-size:22px!important;font-weight:600!important;color:#eef2f8!important;line-height:1.2!important}
+.mc .l{font-size:11px!important;color:#8b95a8!important;margin-top:4px!important;font-family:'Space Grotesk',sans-serif!important;font-weight:500!important}
+.mc .s{font-size:10px!important;color:#545e72!important;margin-top:2px!important;font-family:'Space Grotesk',sans-serif!important}
+.tabs{background:#181c23!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;padding:4px!important;margin-bottom:14px!important}
+.tab{font-family:'Space Grotesk',sans-serif!important;font-size:12px!important;font-weight:500!important;color:#8b95a8!important;border-radius:8px!important;padding:7px 5px!important;transition:all .2s ease!important}
+.tab.on{background:#252d3d!important;color:#eef2f8!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 2px 6px rgba(0,0,0,.3)!important;font-weight:600!important}
+.card{background:#181c23!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;padding:16px 18px!important;box-shadow:0 4px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05)!important}
+.h3{font-family:'Space Grotesk',sans-serif!important;font-size:10px!important;font-weight:600!important;color:#545e72!important;letter-spacing:.1em!important;text-transform:uppercase!important;margin-bottom:10px!important}
+.sect-title{font-family:'Space Grotesk',sans-serif!important;font-size:15px!important;font-weight:700!important;color:#eef2f8!important;letter-spacing:-.2px!important}
+.abtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;border:none!important;border-radius:10px!important;color:#fff!important;font-family:'Space Grotesk',sans-serif!important;font-weight:600!important;font-size:13px!important;padding:10px!important;box-shadow:0 4px 12px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.15)!important;transition:all .2s ease!important}
+.abtn:hover{box-shadow:0 6px 16px rgba(59,130,246,.4)!important;transform:translateY(-1px)}
+.gbtn{background:#252d3d!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:10px!important;color:#c5cdd9!important;font-family:'Space Grotesk',sans-serif!important;font-weight:500!important;font-size:12px!important;transition:all .2s ease!important}
+.gbtn:hover{background:#2d3748!important;color:#eef2f8!important}
+.expbtn{background:#1e2330!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:10px!important;color:#8b95a8!important;font-family:'Space Grotesk',sans-serif!important;font-weight:500!important;transition:all .2s ease!important}
+.expbtn:hover{background:#252d3d!important;color:#eef2f8!important}
+.ib{background:#1e2330!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:9px!important;color:#8b95a8!important;font-family:'Space Grotesk',sans-serif!important;font-size:12px!important;font-weight:500!important;transition:all .2s ease!important}
+.ib:hover{background:#252d3d!important;color:#c5cdd9!important}
+.ib.on{background:rgba(37,99,235,.15)!important;border:1.5px solid #2563eb!important;color:#93c5fd!important}
+.score-n{font-family:'JetBrains Mono',monospace!important;font-size:26px!important;font-weight:700!important}
+.rec{border-left:3px solid #2563eb!important;background:#1e2330!important;border-radius:0 10px 10px 0!important;padding:8px 12px!important;margin-bottom:8px!important;font-family:'Space Grotesk',sans-serif!important;font-size:12px!important;color:#c5cdd9!important;line-height:1.6!important}
+.rec .rt{font-weight:600!important;font-size:10px!important;color:#545e72!important;letter-spacing:.08em!important}
+.rbar-w{height:5px!important;background:rgba(255,255,255,.07)!important;border-radius:3px!important}
+.badge{font-family:'Space Grotesk',sans-serif!important;font-weight:600!important;font-size:11px!important}
+.bok{background:rgba(34,197,94,.15)!important;color:#86efac!important}
+.bmd{background:rgba(245,158,11,.15)!important;color:#fcd34d!important}
+.bhi{background:rgba(249,115,22,.15)!important;color:#fdba74!important}
+.bcr{background:rgba(239,68,68,.15)!important;color:#fca5a5!important}
+.live-pill{background:rgba(34,197,94,.12)!important;color:#86efac!important;border:1px solid rgba(34,197,94,.2)!important;font-family:'Space Grotesk',sans-serif!important;font-weight:600!important;font-size:11px!important;padding:3px 10px!important}
+.ldot{background:#22c55e!important;box-shadow:0 0 6px rgba(34,197,94,.6)!important}
+.inp{background:#1e2330!important;border:1px solid rgba(255,255,255,.09)!important;color:#eef2f8!important;border-radius:9px!important;font-family:'Space Grotesk',sans-serif!important;font-size:12px!important}
+.inp:focus{border-color:#3b82f6!important;outline:none!important;box-shadow:0 0 0 3px rgba(59,130,246,.12)!important}
+.search-input{background:#1e2330!important;border:1px solid rgba(255,255,255,.09)!important;color:#eef2f8!important;border-radius:10px!important;font-family:'Space Grotesk',sans-serif!important}
+.search-input:focus{border-color:#3b82f6!important;box-shadow:0 0 0 3px rgba(59,130,246,.12)!important}
+.search-results{background:#181c23!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:10px!important;box-shadow:0 12px 32px rgba(0,0,0,.5)!important}
+.sr-item{font-family:'Space Grotesk',sans-serif!important;color:#c5cdd9!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+.sr-item:hover{background:#252d3d!important}
+.sr-item .sr-sub{color:#545e72!important}
+.sc{background:#1e2330!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;padding:12px!important;transition:all .2s ease!important}
+.sc:hover{border-color:rgba(255,255,255,.12)!important;background:#252d3d!important;transform:translateY(-1px)}
+.sc .sn{font-family:'Space Grotesk',sans-serif!important;font-size:10px!important;font-weight:600!important;color:#545e72!important;text-transform:uppercase!important;letter-spacing:.08em!important;margin-bottom:4px!important}
+.sc .sv2{font-family:'JetBrains Mono',monospace!important;font-size:16px!important;font-weight:600!important;color:#eef2f8!important}
+.sc .st{font-size:11px!important;font-weight:500!important;margin-top:3px!important;font-family:'Space Grotesk',sans-serif!important}
+.cstat{background:#252d3d!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:9px!important;padding:8px 10px!important}
+.cstat .csn{font-family:'Space Grotesk',sans-serif!important;font-size:10px!important;font-weight:600!important;color:#545e72!important;text-transform:uppercase!important;letter-spacing:.06em!important}
+.cstat .csv{font-family:'JetBrains Mono',monospace!important;font-size:15px!important;font-weight:600!important;color:#eef2f8!important}
+.div{background:rgba(255,255,255,.07)!important}
+.zone-badge{background:#1e2330!important;border:1px solid rgba(255,255,255,.08)!important;color:#8b95a8!important;font-family:'Space Grotesk',sans-serif!important;font-weight:500!important;border-radius:20px!important;padding:4px 12px!important;font-size:11px!important;transition:all .2s!important}
+.cmp-card{background:#1e2330!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.07)!important}
+.cmp-head{font-family:'Space Grotesk',sans-serif!important;font-weight:700!important;color:#eef2f8!important}
+.cmp-row{font-family:'Space Grotesk',sans-serif!important;border-bottom:1px solid rgba(255,255,255,.05)!important;padding:5px 0!important}
+.cr-row{font-family:'Space Grotesk',sans-serif!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+.sav-big{font-family:'JetBrains Mono',monospace!important;font-size:26px!important;font-weight:700!important;color:#22c55e!important}
+.sav-lbl{font-family:'Space Grotesk',sans-serif!important;color:#8b95a8!important}
+.srow label{font-family:'Space Grotesk',sans-serif!important;color:#8b95a8!important}
+.srow .sv{font-family:'JetBrains Mono',monospace!important;color:#eef2f8!important;font-weight:600!important}
+input[type=range]{-webkit-appearance:none!important;height:4px!important;background:rgba(255,255,255,.12)!important;border-radius:2px!important;outline:none!important;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none!important;width:14px!important;height:14px!important;border-radius:50%!important;background:#3b82f6!important;cursor:pointer!important;box-shadow:0 0 0 3px rgba(59,130,246,.25)!important}
+#leaflet-map{border-radius:10px!important}
+.city-panel{background:#1e2330!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px!important}
+.sb{background:#1e2330!important;border:1px solid rgba(255,255,255,.08)!important;color:#8b95a8!important;font-family:'Space Grotesk',sans-serif!important;font-weight:500!important;border-radius:8px!important;transition:all .2s!important}
+.sb.on{background:rgba(245,158,11,.15)!important;border:1.5px solid #f59e0b!important;color:#fcd34d!important}
+.wrap ::-webkit-scrollbar{width:5px;height:5px}
+.wrap ::-webkit-scrollbar-track{background:transparent}
+.wrap ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+@keyframes igPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+.ldot{animation:igPulse 2s ease-in-out infinite!important}
+</style>
+
+<div class="wrap">
+
+<div class="hdr">
+  <div class="brand">
+    <div id="main-logo"></div>
+    <div>
+      <div class="brand-name">InfraGuard AI</div>
+      <div class="brand-sub">Global infrastructure intelligence</div>
+    </div>
+    <div style="width:0.5px;height:28px;background:var(--color-border-tertiary)"></div>
+    <div class="pills" id="partner-pills"></div>
+  </div>
+  <div class="dt-block">
+    <div class="dt-time" id="dt-time">—</div>
+    <div class="dt-date" id="dt-date">—</div>
+    <div style="font-size:10px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:2px;font-family:'DM Sans',sans-serif">
+      <i class="ti ti-world" style="font-size:11px" aria-hidden="true"></i> Worldwide coverage
+    </div>
+  </div>
+</div>
+
+<div class="g4">
+  <div class="mc"><div class="ch" id="chip-t"></div><div class="v" id="mt">—</div><div class="l">Temperature</div><div class="s" id="mts">loading</div></div>
+  <div class="mc"><div class="v" id="mh">—</div><div class="l">Humidity</div><div class="s" id="mhs">loading</div></div>
+  <div class="mc"><div class="v" id="mw">—</div><div class="l">Wind speed</div><div class="s" id="mws">loading</div></div>
+  <div class="mc"><div class="v" id="ms" style="color:#BA7517">—</div><div class="l">Climate zone</div><div class="s" id="mzs">AI classified</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('predict')">Damage predictor</button>
+  <button class="tab" onclick="sw('map')">World map</button>
+  <button class="tab" onclick="sw('search')">City search</button>
+  <button class="tab" onclick="sw('compare')">Compare cities</button>
+  <button class="tab" onclick="sw('cost')">Cost planner</button>
+  <button class="tab" onclick="sw('iot')">IoT sensors</button>
+  <button class="tab" onclick="sw('game')" style="color:#9966CC;font-weight:600">🎮 Risk Commander</button>
+</div>
+
+<div id="tab-predict">
+  <div class="g2">
+    <div class="card">
+      <div class="h3">Infrastructure type</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px">
+        <div class="ib on" id="ib-road" onclick="setI('road')">Road</div>
+        <div class="ib" id="ib-solar" onclick="setI('solar')">Solar panel</div>
+        <div class="ib" id="ib-building" onclick="setI('building')">Building</div>
+      </div>
+      <div style="display:flex;gap:7px;margin-bottom:12px">
+        <div class="ib" id="ib-bridge" onclick="setI('bridge')" style="flex:1">Bridge</div>
+        <div class="ib" id="ib-pipeline" onclick="setI('pipeline')" style="flex:1">Pipeline</div>
+      </div>
+      <div class="div"></div>
+      <div class="h3">Climate zone</div>
+      <div class="zone-badges" id="zone-btns"></div>
+      <div class="h3">Manual overrides</div>
+      <div class="srow"><label>Temperature</label><input type="range" min="-30" max="55" step="1" id="sl-t" oninput="ot(this.value)"><span class="sv" id="sv-t">—</span></div>
+      <div class="srow"><label>Humidity</label><input type="range" min="5" max="100" step="1" id="sl-h" oninput="oh(this.value)"><span class="sv" id="sv-h">—</span></div>
+      <div class="srow"><label>Wind km/h</label><input type="range" min="0" max="180" step="1" id="sl-w" oninput="ow(this.value)"><span class="sv" id="sv-w">—</span></div>
+      <button class="abtn" onclick="runAI()">Run AI analysis</button>
+      <button class="expbtn" onclick="exportPDF()"><i class="ti ti-file-export" aria-hidden="true"></i> Export PDF report</button>
+    </div>
+    <div>
+      <div class="card" style="display:flex;gap:14px;align-items:center">
+        <div class="score-wrap">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="38" fill="none" stroke="var(--color-border-tertiary)" stroke-width="8"/>
+            <circle id="ring" cx="48" cy="48" r="38" fill="none" stroke="#E24B4A" stroke-width="8" stroke-dasharray="239" stroke-dashoffset="72" stroke-linecap="round" style="transition:all .5s ease"/>
+          </svg>
+          <div class="score-ctr"><div class="score-n" id="rnum">—</div><div class="score-s">/100</div></div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="h3" style="margin-bottom:4px">Damage risk</div>
+          <div id="rbadge" class="badge bhi" style="margin-bottom:7px">Calculating...</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.55;font-family:'DM Sans',sans-serif" id="rsum">Loading live conditions...</div>
+        </div>
+      </div>
+      <div class="card"><div class="h3">Risk factor breakdown</div><div id="rfact"></div></div>
+      <div class="card">
+        <div class="h3">AI recommendations</div>
+        <div id="rrec"></div>
+        <div class="div"></div>
+        <div style="font-size:11px;color:var(--color-text-tertiary);font-family:'DM Sans',sans-serif">Inspection in <span id="ninsp" style="color:var(--color-text-primary);font-weight:500">—</span> · Urgency: <span id="urg" style="font-weight:500">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-map" style="display:none">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="sect-title">World infrastructure risk map</div>
+      <div class="live-pill"><span class="ldot"></span> Live weather</div>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);overflow:hidden"><div id="leaflet-map"></div></div>
+    <div id="city-panel" class="city-panel"></div>
+    <div class="map-leg">
+      <span><span style="width:9px;height:9px;border-radius:50%;background:#A32D2D;display:inline-block"></span>Critical</span>
+      <span><span style="width:9px;height:9px;border-radius:50%;background:#E24B4A;display:inline-block"></span>High</span>
+      <span><span style="width:9px;height:9px;border-radius:50%;background:#EF9F27;display:inline-block"></span>Medium</span>
+      <span><span style="width:9px;height:9px;border-radius:50%;background:#639922;display:inline-block"></span>Low</span>
+      <span style="margin-left:auto;font-size:10px;color:var(--color-text-tertiary)">Click any marker · Solid ring = Capital city</span>
+    </div>
+  </div>
+</div>
+
+<div id="tab-search" style="display:none">
+  <div class="card">
+    <div class="sect-title">Search any city worldwide</div>
+    <div class="search-wrap">
+      <input class="search-input" id="city-search" placeholder="Type a city name (e.g. Dubai, Tokyo, Lagos...)" oninput="doSearch(this.value)" autocomplete="off"/>
+      <i class="ti ti-search search-icon" aria-hidden="true"></i>
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <div id="search-result-card" style="display:none">
+      <div class="g2" style="margin-bottom:0">
+        <div>
+          <div class="card" style="margin-bottom:0">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div>
+                <div style="font-size:15px;font-weight:500;color:var(--color-text-primary);font-family:'Syne',sans-serif" id="src-name">—</div>
+                <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif" id="src-region">—</div>
+              </div>
+              <div style="margin-left:auto"><span id="src-badge" class="badge bhi">—</span></div>
+            </div>
+            <div class="city-grid" id="src-stats"></div>
+            <div class="div"></div>
+            <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif" id="src-infra"></div>
+            <button class="gbtn" onclick="addToCompare()"><i class="ti ti-git-compare" aria-hidden="true"></i> Add to comparison</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:0">
+            <div class="h3">Risk breakdown</div>
+            <div id="src-rfact"></div>
+            <div class="div"></div>
+            <div class="h3">Recommendations</div>
+            <div id="src-recs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="search-placeholder" style="text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:13px;font-family:'DM Sans',sans-serif">
+      <i class="ti ti-world-search" style="font-size:28px;display:block;margin-bottom:8px" aria-hidden="true"></i>
+      Search any city to get live weather, AI risk score, and recommendations
+    </div>
+  </div>
+</div>
+
+<div id="tab-compare" style="display:none">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="sect-title">Compare two cities</div>
+      <button class="gbtn" style="width:auto;padding:5px 12px;margin-top:0;font-size:11px" onclick="clearCompare()"><i class="ti ti-trash" aria-hidden="true"></i> Clear</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <div class="search-wrap" style="flex:1;margin-bottom:0;position:relative">
+        <input class="search-input" id="cmp-search-a" placeholder="City A..." oninput="doCmpSearch('a',this.value)" autocomplete="off"/>
+        <div class="search-results" id="cmp-results-a"></div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--color-text-tertiary);font-size:18px;padding:0 4px">vs</div>
+      <div class="search-wrap" style="flex:1;margin-bottom:0;position:relative">
+        <input class="search-input" id="cmp-search-b" placeholder="City B..." oninput="doCmpSearch('b',this.value)" autocomplete="off"/>
+        <div class="search-results" id="cmp-results-b"></div>
+      </div>
+    </div>
+    <div id="cmp-result" style="display:none">
+      <div style="display:flex;gap:10px;margin-bottom:12px" id="cmp-cards"></div>
+      <div class="card" style="margin-bottom:8px">
+        <div class="h3">Side-by-side risk chart</div>
+        <div style="position:relative;height:180px"><canvas id="cmp-chart" role="img" aria-label="Side-by-side risk factor comparison between two cities">Risk factor comparison</canvas></div>
+      </div>
+      <div id="cmp-winner" style="padding:10px 14px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:12px;font-family:'DM Sans',sans-serif;color:var(--color-text-secondary)"></div>
+    </div>
+    <div id="cmp-placeholder" style="text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:13px;font-family:'DM Sans',sans-serif">
+      <i class="ti ti-git-compare" style="font-size:28px;display:block;margin-bottom:8px" aria-hidden="true"></i>
+      Search and select two cities to compare their infrastructure risk
+    </div>
+  </div>
+</div>
+
+<div id="tab-cost" style="display:none">
+  <div class="g2">
+    <div class="card">
+      <div class="h3">Planning inputs</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-family:'DM Sans',sans-serif">Infrastructure type</div>
+      <select class="inp" id="ci" onchange="calc()">
+        <option value="road">Road (per km)</option>
+        <option value="solar">Solar farm (per MW)</option>
+        <option value="building">Building (per 1,000 m²)</option>
+        <option value="bridge">Bridge (per span)</option>
+        <option value="pipeline">Pipeline (per km)</option>
+      </select>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-family:'DM Sans',sans-serif">Currency</div>
+      <select class="inp" id="ccurr" onchange="calc()">
+        <option value="OMR">OMR — Omani Rial</option>
+        <option value="USD">USD — US Dollar</option>
+        <option value="EUR">EUR — Euro</option>
+        <option value="GBP">GBP — British Pound</option>
+        <option value="AED">AED — UAE Dirham</option>
+        <option value="SAR">SAR — Saudi Riyal</option>
+      </select>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-family:'DM Sans',sans-serif">Quantity</div>
+      <input type="number" class="inp" id="cq" value="10" min="1" max="500" oninput="calc()">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-family:'DM Sans',sans-serif">Asset age</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <input type="range" min="0" max="30" step="1" value="5" id="cage" oninput="document.getElementById('cage-v').textContent=this.value+' yrs';calc()" style="flex:1">
+        <span style="font-size:12px;font-weight:500;min-width:40px;text-align:right;color:var(--color-text-primary);font-family:'Syne',sans-serif" id="cage-v">5 yrs</span>
+      </div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-family:'DM Sans',sans-serif">Strategy</div>
+      <select class="inp" id="cstrat" onchange="calc()">
+        <option value="reactive">Reactive — fix when broken</option>
+        <option value="preventive" selected>Preventive — scheduled</option>
+        <option value="predictive">Predictive AI — this system</option>
+      </select>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:5px;font-family:'DM Sans',sans-serif">Risk level</div>
+      <div style="display:flex;gap:5px">
+        <div class="sb on" id="crl-low" onclick="setCR('low')">Low</div>
+        <div class="sb" id="crl-med" onclick="setCR('medium')">Med</div>
+        <div class="sb" id="crl-high" onclick="setCR('high')">High</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="h3">Annual cost breakdown</div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;margin-bottom:10px">
+          <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1"><div class="sav-big" id="csav">—</div><div class="sav-lbl">Annual saving</div></div>
+            <div style="flex:1"><div style="font-size:20px;font-weight:500;color:var(--color-text-primary);font-family:'Syne',sans-serif" id="croi">—</div><div class="sav-lbl">ROI vs reactive</div></div>
+            <div style="flex:1"><div style="font-size:20px;font-weight:500;color:#378ADD;font-family:'Syne',sans-serif" id="clife">—</div><div class="sav-lbl">Lifespan ×</div></div>
+          </div>
+        </div>
+        <div id="cost-result" style="font-size:12px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif">Adjust inputs to calculate...</div>
+      </div>
+      <div class="card">
+        <div class="h3">10-year projection</div>
+        <div style="position:relative;height:180px"><canvas id="cost-chart" role="img" aria-label="10-year cost comparison by strategy">10-year costs</canvas></div>
+        <div style="display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif">
+          <span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:#E24B4A;display:inline-block"></span>Reactive</span>
+          <span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:#EF9F27;display:inline-block"></span>Preventive</span>
+          <span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:#1D9E75;display:inline-block"></span>AI predictive</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-iot" style="display:none">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="sect-title">IoT sensor network</div>
+      <div class="live-pill"><span class="ldot"></span> 200 / 200 online</div>
+    </div>
+    <div class="sg" id="sensor-grid"></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="h3">Network</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:2;font-family:'DM Sans',sans-serif">
+        <div>Protocol: <strong style="color:var(--color-text-primary)">LoRaWAN + 5G</strong></div>
+        <div>Coverage: <strong style="color:var(--color-text-primary)">Global</strong></div>
+        <div>Latency: <strong style="color:var(--color-text-primary)">0.3 s avg</strong></div>
+        <div>Weather API: <strong style="color:var(--color-text-primary)">Open-Meteo</strong></div>
+        <div>Integration: <strong style="color:var(--color-text-primary)">Smart city platforms</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="h3">AI model</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:2;font-family:'DM Sans',sans-serif">
+        <div>Type: <strong style="color:var(--color-text-primary)">Multi-zone score AI</strong></div>
+        <div>Climate zones: <strong style="color:var(--color-text-primary)">6 supported</strong></div>
+        <div>Accuracy: <strong style="color:var(--color-text-primary)">91.4 %</strong></div>
+        <div>Predictions / day: <strong style="color:var(--color-text-primary)">86,400</strong></div>
+        <div>Version: <strong style="color:var(--color-text-primary)">v3.0 · Global edition</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-game" style="display:none">
+  <div class="card" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <div>
+        <div class="sect-title" style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <span style="font-size:20px">&#x1F3AE;</span> Risk Commander
+        </div>
+        <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif">Guess the infrastructure risk score for each city using live weather — earn points for accuracy!</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 14px;text-align:center">
+          <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif">Score</div>
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#9966CC" id="game-score">0</div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 14px;text-align:center">
+          <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif">Round</div>
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--color-text-primary)" id="game-round">0/5</div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 14px;text-align:center">
+          <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif">Best</div>
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#EF9F27" id="game-best">&#x2014;</div>
+        </div>
+      </div>
+    </div>
+    <div id="game-start-screen" style="text-align:center;padding:2rem 1rem">
+      <div style="font-size:48px;margin-bottom:12px">&#x1F3D9;&#xFE0F;</div>
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--color-text-primary);margin-bottom:8px">Welcome to Risk Commander</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;max-width:400px;margin:0 auto 20px;line-height:1.6">You see a real city with live weather. Use your InfraGuard expertise to guess its infrastructure risk score (0-100). The closer your guess, the more points!</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px">
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 16px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--color-text-secondary)">Within 5 pts = <strong style="color:#1D9E75">100 pts</strong></div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 16px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--color-text-secondary)">Within 10 pts = <strong style="color:#EF9F27">75 pts</strong></div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 16px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--color-text-secondary)">Within 20 pts = <strong style="color:#185FA5">40 pts</strong></div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 16px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--color-text-secondary)">Otherwise = <strong style="color:#999">10 pts</strong></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="abtn" style="width:auto;padding:10px 28px;font-size:14px;background:#9966CC" onclick="startGame('easy')">Easy (5 rounds)</button>
+        <button class="abtn" style="width:auto;padding:10px 28px;font-size:14px;background:#E24B4A" onclick="startGame('hard')">Hard (8 rounds)</button>
+      </div>
+    </div>
+    <div id="game-play-screen" style="display:none">
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px;margin-bottom:14px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;margin-bottom:4px">Mystery City</div>
+            <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--color-text-primary)" id="game-city-name">&#x2014;</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif" id="game-city-country">&#x2014;</div>
+          </div>
+          <div id="game-zone-badge" style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif;background:#E6F1FB;color:#0C447C">Zone</div>
+        </div>
+      </div>
+      <div class="g4" id="game-wx-grid" style="margin-bottom:14px"></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;margin-bottom:6px">Your risk score guess (0 = no risk, 100 = catastrophic):</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <input type="range" min="0" max="100" step="1" value="50" id="game-slider" oninput="gameSliderMove(this.value)" style="flex:1">
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:700;min-width:60px;text-align:center;color:var(--color-text-primary)" id="game-guess-num">50</div>
+      </div>
+      <div style="height:8px;background:var(--color-border-tertiary);border-radius:4px;overflow:hidden;margin-bottom:14px">
+        <div id="game-guess-bar" style="height:100%;width:50%;background:#9966CC;border-radius:4px;transition:width .15s"></div>
+      </div>
+      <button class="abtn" style="background:#9966CC" id="game-submit-btn" onclick="submitGuess()">Submit Guess</button>
+    </div>
+    <div id="game-result-screen" style="display:none">
+      <div id="game-result-banner" style="border-radius:var(--border-radius-md);padding:16px;text-align:center;margin-bottom:14px">
+        <div id="game-result-emoji" style="font-size:40px;margin-bottom:6px">&#x1F3AF;</div>
+        <div id="game-result-title" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px">Excellent!</div>
+        <div id="game-result-detail" style="font-size:13px;font-family:'DM Sans',sans-serif"></div>
+      </div>
+      <div class="g2" style="margin-bottom:12px">
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center">
+          <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;margin-bottom:4px">Your guess</div>
+          <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:700;color:#9966CC" id="game-your-guess">&#x2014;</div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center">
+          <div style="font-size:11px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;margin-bottom:4px">Actual score</div>
+          <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:700" id="game-actual-score">&#x2014;</div>
+        </div>
+      </div>
+      <div id="game-explanation" style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;font-size:12px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;line-height:1.6;margin-bottom:12px"></div>
+      <button class="abtn" id="game-next-btn" onclick="nextRound()" style="background:#9966CC">Next City</button>
+    </div>
+    <div id="game-end-screen" style="display:none;text-align:center;padding:1.5rem 1rem">
+      <div style="font-size:52px;margin-bottom:10px" id="game-end-emoji">&#x1F3C6;</div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--color-text-primary);margin-bottom:6px" id="game-end-title">Game Over!</div>
+      <div style="font-family:'Syne',sans-serif;font-size:48px;font-weight:700;color:#9966CC;margin-bottom:4px" id="game-final-score">&#x2014;</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);font-family:'DM Sans',sans-serif;margin-bottom:6px" id="game-final-rank">&#x2014;</div>
+      <div style="font-size:12px;color:var(--color-text-tertiary);font-family:'DM Sans',sans-serif;margin-bottom:20px" id="game-end-detail"></div>
+      <div id="game-round-history" style="margin-bottom:20px;text-align:left"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="abtn" style="width:auto;padding:10px 24px;background:#9966CC" onclick="startGame(gameMode)">Play Again</button>
+        <button class="gbtn" style="width:auto;padding:10px 24px;margin-top:0" onclick="showGameScreen('game-start-screen')">Main Menu</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h3">Scoring guide</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <div class="mc" style="text-align:center"><div style="font-size:20px">&#x1F3AF;</div><div class="l">Within 5 pts</div><div class="v" style="color:#1D9E75">100 pts</div><div class="s">Perfect!</div></div>
+      <div class="mc" style="text-align:center"><div style="font-size:20px">&#x26A1;</div><div class="l">Within 10 pts</div><div class="v" style="color:#EF9F27">75 pts</div><div class="s">Great!</div></div>
+      <div class="mc" style="text-align:center"><div style="font-size:20px">&#x2705;</div><div class="l">Within 20 pts</div><div class="v" style="color:#185FA5">40 pts</div><div class="s">Good</div></div>
+      <div class="mc" style="text-align:center"><div style="font-size:20px">&#x1F4CD;</div><div class="l">More than 20 pts</div><div class="v" style="color:#999">10 pts</div><div class="s">Keep practising</div></div>
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:var(--color-text-tertiary);font-family:'DM Sans',sans-serif;line-height:1.6">
+      All scores use real live weather from Open-Meteo. Study the Damage Predictor tab to sharpen your intuition!
+    </div>
+  </div>
+</div>
+
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ZONES={
+  desert:{label:'Desert',color:'#BA7517',factors:{temp:1.4,sand:1.4,hum:.6,wind:1.1},desc:'Extreme heat, sand abrasion, UV degradation'},
+  tropical:{label:'Tropical',color:'#0F6E56',factors:{temp:1.1,sand:.4,hum:1.6,wind:1.2},desc:'High humidity, corrosion, heavy rain, cyclones'},
+  coastal:{label:'Coastal',color:'#185FA5',factors:{temp:.9,sand:.7,hum:1.5,wind:1.3},desc:'Salt corrosion, storms, tidal flooding'},
+  arctic:{label:'Arctic',color:'#378ADD',factors:{temp:1.5,sand:.2,hum:.8,wind:1.4},desc:'Freeze-thaw cycles, permafrost, ice loading'},
+  temperate:{label:'Temperate',color:'#639922',factors:{temp:.8,sand:.4,hum:1.0,wind:.9},desc:'Seasonal variation, moderate humidity'},
+  mediterranean:{label:'Mediterranean',color:'#993C1D',factors:{temp:1.1,sand:.8,hum:.8,wind:.8},desc:'Drought, wildfires, hot dry summers'},
+};
+
+const WORLD_CITIES=[
+  // Middle East & Africa — Capitals
+  {name:'Dubai',country:'UAE',lat:25.2048,lng:55.2708,zone:'desert',pop:'3.5M',infra:'Skyscrapers, roads, solar',capital:false},
+  {name:'Muscat',country:'Oman',lat:23.5880,lng:58.3829,zone:'desert',pop:'1.4M',infra:'Roads, ports, bridges',capital:true},
+  {name:'Riyadh',country:'Saudi Arabia',lat:24.7136,lng:46.6753,zone:'desert',pop:'7.6M',infra:'Roads, megaprojects',capital:true},
+  {name:'Abu Dhabi',country:'UAE',lat:24.4539,lng:54.3773,zone:'desert',pop:'1.5M',infra:'Roads, solar, smart city',capital:true},
+  {name:'Kuwait City',country:'Kuwait',lat:29.3797,lng:47.9734,zone:'desert',pop:'3.1M',infra:'Roads, pipelines',capital:true},
+  {name:'Doha',country:'Qatar',lat:25.2854,lng:51.5310,zone:'desert',pop:'1.9M',infra:'Roads, stadiums, metro',capital:true},
+  {name:'Manama',country:'Bahrain',lat:26.2235,lng:50.5876,zone:'desert',pop:'650k',infra:'Roads, bridges, finance hub',capital:true},
+  {name:'Cairo',country:'Egypt',lat:30.0444,lng:31.2357,zone:'desert',pop:'21M',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Nairobi',country:'Kenya',lat:-1.2921,lng:36.8219,zone:'tropical',pop:'4.4M',infra:'Roads, railways',capital:true},
+  {name:'Lagos',country:'Nigeria',lat:6.5244,lng:3.3792,zone:'tropical',pop:'15M',infra:'Roads, pipelines, bridges',capital:false},
+  {name:'Abuja',country:'Nigeria',lat:9.0765,lng:7.3986,zone:'tropical',pop:'3.6M',infra:'Roads, buildings',capital:true},
+  {name:'Johannesburg',country:'South Africa',lat:-26.2041,lng:28.0473,zone:'temperate',pop:'5.6M',infra:'Roads, mining, energy',capital:false},
+  {name:'Cape Town',country:'South Africa',lat:-33.9249,lng:18.4241,zone:'mediterranean',pop:'4.6M',infra:'Roads, port, water infra',capital:false},
+  {name:'Pretoria',country:'South Africa',lat:-25.7461,lng:28.1881,zone:'temperate',pop:'2.9M',infra:'Roads, government buildings',capital:true},
+  {name:'Addis Ababa',country:'Ethiopia',lat:9.0320,lng:38.7469,zone:'temperate',pop:'4.8M',infra:'Roads, railways',capital:true},
+  {name:'Accra',country:'Ghana',lat:5.6037,lng:-0.1870,zone:'tropical',pop:'2.5M',infra:'Roads, port, energy',capital:true},
+  {name:'Dakar',country:'Senegal',lat:14.7167,lng:-17.4677,zone:'coastal',pop:'3.7M',infra:'Port, roads, solar',capital:true},
+  // Asia — Capitals & Famous Cities
+  {name:'Singapore',country:'Singapore',lat:1.3521,lng:103.8198,zone:'tropical',pop:'5.9M',infra:'MRT, roads, buildings',capital:true},
+  {name:'Mumbai',country:'India',lat:19.0760,lng:72.8777,zone:'tropical',pop:'20M',infra:'Roads, railways, bridges',capital:false},
+  {name:'New Delhi',country:'India',lat:28.6139,lng:77.2090,zone:'desert',pop:'33M',infra:'Metro, roads, power grid',capital:true},
+  {name:'Bangkok',country:'Thailand',lat:13.7563,lng:100.5018,zone:'tropical',pop:'10M',infra:'Elevated roads, bridges',capital:true},
+  {name:'Jakarta',country:'Indonesia',lat:-6.2088,lng:106.8456,zone:'tropical',pop:'10M',infra:'Roads, sea walls',capital:true},
+  {name:'Manila',country:'Philippines',lat:14.5995,lng:120.9842,zone:'tropical',pop:'13M',infra:'Roads, ports, sea walls',capital:true},
+  {name:'Kuala Lumpur',country:'Malaysia',lat:3.1390,lng:101.6869,zone:'tropical',pop:'1.8M',infra:'MRT, towers, roads',capital:true},
+  {name:'Karachi',country:'Pakistan',lat:24.8607,lng:67.0011,zone:'coastal',pop:'16M',infra:'Roads, port, pipelines',capital:false},
+  {name:'Islamabad',country:'Pakistan',lat:33.7294,lng:73.0931,zone:'temperate',pop:'1.1M',infra:'Roads, government buildings',capital:true},
+  {name:'Dhaka',country:'Bangladesh',lat:23.8103,lng:90.4125,zone:'tropical',pop:'22M',infra:'Roads, flood barriers',capital:true},
+  {name:'Colombo',country:'Sri Lanka',lat:6.9271,lng:79.8612,zone:'tropical',pop:'752k',infra:'Port, roads, buildings',capital:true},
+  {name:'Tokyo',country:'Japan',lat:35.6762,lng:139.6503,zone:'temperate',pop:'14M',infra:'Roads, railways, seawalls',capital:true},
+  {name:'Osaka',country:'Japan',lat:34.6937,lng:135.5023,zone:'temperate',pop:'2.7M',infra:'Roads, metro, sea walls',capital:false},
+  {name:'Seoul',country:'South Korea',lat:37.5665,lng:126.9780,zone:'temperate',pop:'9.7M',infra:'Metro, roads, bridges',capital:true},
+  {name:'Beijing',country:'China',lat:39.9042,lng:116.4074,zone:'temperate',pop:'21M',infra:'Roads, rail, buildings',capital:true},
+  {name:'Shanghai',country:'China',lat:31.2304,lng:121.4737,zone:'temperate',pop:'24M',infra:'Maglev, roads, port',capital:false},
+  {name:'Hong Kong',country:'China SAR',lat:22.3193,lng:114.1694,zone:'coastal',pop:'7.5M',infra:'Roads, tunnels, bridges',capital:false},
+  {name:'Taipei',country:'Taiwan',lat:25.0330,lng:121.5654,zone:'coastal',pop:'2.6M',infra:'MRT, roads, earthquake infra',capital:true},
+  {name:'Ulaanbaatar',country:'Mongolia',lat:47.8864,lng:106.9057,zone:'arctic',pop:'1.6M',infra:'Roads, heating grid',capital:true},
+  // Europe — Capitals & Famous Cities
+  {name:'London',country:'UK',lat:51.5074,lng:-0.1278,zone:'temperate',pop:'9M',infra:'Bridges, roads, tunnels',capital:true},
+  {name:'Paris',country:'France',lat:48.8566,lng:2.3522,zone:'temperate',pop:'2.1M',infra:'Metro, roads, bridges',capital:true},
+  {name:'Berlin',country:'Germany',lat:52.5200,lng:13.4050,zone:'temperate',pop:'3.8M',infra:'Roads, bridges, metro',capital:true},
+  {name:'Madrid',country:'Spain',lat:40.4168,lng:-3.7038,zone:'mediterranean',pop:'3.4M',infra:'Roads, metro, solar',capital:true},
+  {name:'Rome',country:'Italy',lat:41.9028,lng:12.4964,zone:'mediterranean',pop:'2.8M',infra:'Roads, ancient bridges, metro',capital:true},
+  {name:'Amsterdam',country:'Netherlands',lat:52.3676,lng:4.9041,zone:'temperate',pop:'905k',infra:'Canals, bridges, flood barriers',capital:true},
+  {name:'Brussels',country:'Belgium',lat:50.8503,lng:4.3517,zone:'temperate',pop:'1.2M',infra:'Roads, metro, buildings',capital:true},
+  {name:'Vienna',country:'Austria',lat:48.2082,lng:16.3738,zone:'temperate',pop:'1.9M',infra:'Metro, roads, historic buildings',capital:true},
+  {name:'Warsaw',country:'Poland',lat:52.2297,lng:21.0122,zone:'temperate',pop:'1.8M',infra:'Roads, metro, bridges',capital:true},
+  {name:'Stockholm',country:'Sweden',lat:59.3293,lng:18.0686,zone:'arctic',pop:'975k',infra:'Roads, bridges, metro',capital:true},
+  {name:'Oslo',country:'Norway',lat:59.9139,lng:10.7522,zone:'arctic',pop:'693k',infra:'Roads, bridges, tunnels',capital:true},
+  {name:'Helsinki',country:'Finland',lat:60.1699,lng:24.9384,zone:'arctic',pop:'658k',infra:'Roads, metro, port',capital:true},
+  {name:'Reykjavik',country:'Iceland',lat:64.1466,lng:-21.9426,zone:'arctic',pop:'130k',infra:'Geothermal, roads',capital:true},
+  {name:'Athens',country:'Greece',lat:37.9838,lng:23.7275,zone:'mediterranean',pop:'3.1M',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Barcelona',country:'Spain',lat:41.3851,lng:2.1734,zone:'mediterranean',pop:'1.6M',infra:'Roads, seaport, solar',capital:false},
+  {name:'Istanbul',country:'Turkey',lat:41.0082,lng:28.9784,zone:'coastal',pop:'15.5M',infra:'Bridges, metro, seaport',capital:false},
+  {name:'Ankara',country:'Turkey',lat:39.9334,lng:32.8597,zone:'temperate',pop:'5.6M',infra:'Roads, metro, government',capital:true},
+  {name:'Moscow',country:'Russia',lat:55.7558,lng:37.6173,zone:'arctic',pop:'12M',infra:'Roads, metro, bridges',capital:true},
+  {name:'St. Petersburg',country:'Russia',lat:59.9343,lng:30.3351,zone:'arctic',pop:'5.4M',infra:'Roads, bridges, flood barrier',capital:false},
+  {name:'Kyiv',country:'Ukraine',lat:50.4501,lng:30.5234,zone:'temperate',pop:'2.9M',infra:'Roads, metro, bridges',capital:true},
+  {name:'Lisbon',country:'Portugal',lat:38.7169,lng:-9.1395,zone:'mediterranean',pop:'545k',infra:'Roads, bridges, port',capital:true},
+  {name:'Dublin',country:'Ireland',lat:53.3498,lng:-6.2603,zone:'temperate',pop:'1.4M',infra:'Roads, bridges, data centres',capital:true},
+  {name:'Zurich',country:'Switzerland',lat:47.3769,lng:8.5417,zone:'temperate',pop:'434k',infra:'Roads, tunnels, rail',capital:false},
+  // Americas
+  {name:'New York',country:'USA',lat:40.7128,lng:-74.0060,zone:'temperate',pop:'8.3M',infra:'Bridges, roads, subways',capital:false},
+  {name:'Washington D.C.',country:'USA',lat:38.9072,lng:-77.0369,zone:'temperate',pop:'689k',infra:'Roads, bridges, monuments',capital:true},
+  {name:'Los Angeles',country:'USA',lat:34.0522,lng:-118.2437,zone:'mediterranean',pop:'4M',infra:'Roads, freeways, ports',capital:false},
+  {name:'Chicago',country:'USA',lat:41.8781,lng:-87.6298,zone:'temperate',pop:'2.7M',infra:'Roads, elevated rail, bridges',capital:false},
+  {name:'Miami',country:'USA',lat:25.7617,lng:-80.1918,zone:'coastal',pop:'470k',infra:'Roads, sea walls, bridges',capital:false},
+  {name:'Mexico City',country:'Mexico',lat:19.4326,lng:-99.1332,zone:'temperate',pop:'9.2M',infra:'Metro, roads, buildings',capital:true},
+  {name:'Havana',country:'Cuba',lat:23.1136,lng:-82.3666,zone:'tropical',pop:'2.1M',infra:'Roads, buildings, port',capital:true},
+  {name:'Bogotá',country:'Colombia',lat:4.7110,lng:-74.0721,zone:'temperate',pop:'8M',infra:'Roads, metro, TransMilenio',capital:true},
+  {name:'Lima',country:'Peru',lat:-12.0464,lng:-77.0428,zone:'coastal',pop:'10.9M',infra:'Roads, port, pipelines',capital:true},
+  {name:'Santiago',country:'Chile',lat:-33.4489,lng:-70.6693,zone:'mediterranean',pop:'6.3M',infra:'Roads, metro, bridges',capital:true},
+  {name:'Buenos Aires',country:'Argentina',lat:-34.6037,lng:-58.3816,zone:'temperate',pop:'3.1M',infra:'Roads, metro, port',capital:true},
+  {name:'Sao Paulo',country:'Brazil',lat:-23.5505,lng:-46.6333,zone:'tropical',pop:'12M',infra:'Roads, bridges, metro',capital:false},
+  {name:'Brasília',country:'Brazil',lat:-15.7794,lng:-47.9292,zone:'tropical',pop:'3.1M',infra:'Roads, monuments, buildings',capital:true},
+  {name:'Rio de Janeiro',country:'Brazil',lat:-22.9068,lng:-43.1729,zone:'coastal',pop:'6.7M',infra:'Roads, tunnels, sea walls',capital:false},
+  {name:'Toronto',country:'Canada',lat:43.6532,lng:-79.3832,zone:'temperate',pop:'2.9M',infra:'Roads, metro, bridges',capital:false},
+  {name:'Ottawa',country:'Canada',lat:45.4215,lng:-75.6972,zone:'arctic',pop:'1M',infra:'Roads, bridges, government',capital:true},
+  // Oceania
+  {name:'Sydney',country:'Australia',lat:-33.8688,lng:151.2093,zone:'coastal',pop:'5.3M',infra:'Bridges, roads, ports',capital:false},
+  {name:'Canberra',country:'Australia',lat:-35.2809,lng:149.1300,zone:'temperate',pop:'465k',infra:'Roads, government buildings',capital:true},
+  {name:'Auckland',country:'New Zealand',lat:-36.8485,lng:174.7633,zone:'coastal',pop:'1.7M',infra:'Bridges, roads, harbour',capital:false},
+  {name:'Wellington',country:'New Zealand',lat:-41.2865,lng:174.7762,zone:'coastal',pop:'215k',infra:'Roads, port, earthquake infra',capital:true},
+
+  // Europe — Additional Capitals
+  {name:'Tirana',country:'Albania',lat:41.3275,lng:19.8187,zone:'mediterranean',pop:'860k',infra:'Roads, buildings',capital:true},
+  {name:'Andorra la Vella',country:'Andorra',lat:42.5078,lng:1.5211,zone:'temperate',pop:'23k',infra:'Roads, tourism infra',capital:true},
+  {name:'Yerevan',country:'Armenia',lat:40.1792,lng:44.4991,zone:'temperate',pop:'1.1M',infra:'Roads, metro, buildings',capital:true},
+  {name:'Baku',country:'Azerbaijan',lat:40.4093,lng:49.8671,zone:'desert',pop:'2.3M',infra:'Roads, pipelines, port',capital:true},
+  {name:'Minsk',country:'Belarus',lat:53.9006,lng:27.5590,zone:'arctic',pop:'2M',infra:'Roads, metro, buildings',capital:true},
+  {name:'Sarajevo',country:'Bosnia',lat:43.8486,lng:18.3564,zone:'temperate',pop:'302k',infra:'Roads, tram, bridges',capital:true},
+  {name:'Sofia',country:'Bulgaria',lat:42.6977,lng:23.3219,zone:'temperate',pop:'1.3M',infra:'Metro, roads, bridges',capital:true},
+  {name:'Zagreb',country:'Croatia',lat:45.8150,lng:15.9819,zone:'temperate',pop:'806k',infra:'Roads, tram, buildings',capital:true},
+  {name:'Nicosia',country:'Cyprus',lat:35.1856,lng:33.3823,zone:'mediterranean',pop:'330k',infra:'Roads, buildings',capital:true},
+  {name:'Prague',country:'Czech Republic',lat:50.0755,lng:14.4378,zone:'temperate',pop:'1.3M',infra:'Metro, roads, bridges',capital:true},
+  {name:'Tallinn',country:'Estonia',lat:59.4370,lng:24.7536,zone:'arctic',pop:'454k',infra:'Roads, port, e-gov infra',capital:true},
+  {name:'Tbilisi',country:'Georgia',lat:41.6938,lng:44.8015,zone:'temperate',pop:'1.2M',infra:'Roads, metro, bridges',capital:true},
+  {name:'Budapest',country:'Hungary',lat:47.4979,lng:19.0402,zone:'temperate',pop:'1.8M',infra:'Metro, bridges, roads',capital:true},
+  {name:'Pristina',country:'Kosovo',lat:42.6629,lng:21.1655,zone:'temperate',pop:'216k',infra:'Roads, buildings',capital:true},
+  {name:'Riga',country:'Latvia',lat:56.9496,lng:24.1052,zone:'arctic',pop:'633k',infra:'Roads, port, bridges',capital:true},
+  {name:'Vaduz',country:'Liechtenstein',lat:47.1410,lng:9.5209,zone:'temperate',pop:'5.7k',infra:'Roads, buildings',capital:true},
+  {name:'Vilnius',country:'Lithuania',lat:54.6872,lng:25.2797,zone:'arctic',pop:'592k',infra:'Roads, buildings, bridges',capital:true},
+  {name:'Luxembourg City',country:'Luxembourg',lat:49.6116,lng:6.1319,zone:'temperate',pop:'130k',infra:'Roads, bridges, tunnels',capital:true},
+  {name:'Valletta',country:'Malta',lat:35.8997,lng:14.5147,zone:'mediterranean',pop:'5.7k',infra:'Roads, port, historic buildings',capital:true},
+  {name:'Chisinau',country:'Moldova',lat:47.0105,lng:28.8638,zone:'temperate',pop:'635k',infra:'Roads, buildings',capital:true},
+  {name:'Podgorica',country:'Montenegro',lat:42.4304,lng:19.2594,zone:'mediterranean',pop:'187k',infra:'Roads, bridges',capital:true},
+  {name:'Skopje',country:'North Macedonia',lat:41.9981,lng:21.4254,zone:'temperate',pop:'506k',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Bucharest',country:'Romania',lat:44.4268,lng:26.1025,zone:'temperate',pop:'1.8M',infra:'Metro, roads, buildings',capital:true},
+  {name:'Belgrade',country:'Serbia',lat:44.8176,lng:20.4633,zone:'temperate',pop:'1.7M',infra:'Roads, bridges, metro',capital:true},
+  {name:'Bratislava',country:'Slovakia',lat:48.1486,lng:17.1077,zone:'temperate',pop:'476k',infra:'Roads, bridges, tram',capital:true},
+  {name:'Ljubljana',country:'Slovenia',lat:46.0569,lng:14.5058,zone:'temperate',pop:'295k',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Bern',country:'Switzerland',lat:46.9480,lng:7.4474,zone:'temperate',pop:'134k',infra:'Roads, tram, bridges',capital:true},
+  // Africa — Additional Capitals
+  {name:'Algiers',country:'Algeria',lat:36.7372,lng:3.0863,zone:'mediterranean',pop:'3.4M',infra:'Roads, port, metro',capital:true},
+  {name:'Luanda',country:'Angola',lat:-8.8368,lng:13.2343,zone:'tropical',pop:'8.3M',infra:'Roads, port, pipelines',capital:true},
+  {name:'Porto-Novo',country:'Benin',lat:6.3676,lng:2.4252,zone:'tropical',pop:'285k',infra:'Roads, buildings',capital:true},
+  {name:'Gaborone',country:'Botswana',lat:-24.6282,lng:25.9231,zone:'desert',pop:'232k',infra:'Roads, buildings',capital:true},
+  {name:'Ouagadougou',country:'Burkina Faso',lat:12.3714,lng:-1.5197,zone:'desert',pop:'3.2M',infra:'Roads, buildings',capital:true},
+  {name:'Bujumbura',country:'Burundi',lat:-3.3731,lng:29.3599,zone:'tropical',pop:'1M',infra:'Roads, port, buildings',capital:true},
+  {name:'Yaounde',country:'Cameroon',lat:3.8480,lng:11.5021,zone:'tropical',pop:'3.6M',infra:'Roads, buildings',capital:true},
+  {name:'Praia',country:'Cape Verde',lat:14.9315,lng:-23.5133,zone:'coastal',pop:'160k',infra:'Roads, port, buildings',capital:true},
+  {name:'Bangui',country:'Central African Rep.',lat:4.3612,lng:18.5550,zone:'tropical',pop:'889k',infra:'Roads, bridges',capital:true},
+  {name:"N'Djamena",country:'Chad',lat:12.1048,lng:15.0444,zone:'desert',pop:'1.4M',infra:'Roads, buildings',capital:true},
+  {name:'Moroni',country:'Comoros',lat:-11.7022,lng:43.2551,zone:'tropical',pop:'62k',infra:'Roads, port',capital:true},
+  {name:'Kinshasa',country:'DR Congo',lat:-4.3217,lng:15.3222,zone:'tropical',pop:'17M',infra:'Roads, bridges, port',capital:true},
+  {name:'Brazzaville',country:'Rep. of Congo',lat:-4.2661,lng:15.2832,zone:'tropical',pop:'2.3M',infra:'Roads, buildings',capital:true},
+  {name:'Djibouti City',country:'Djibouti',lat:11.5720,lng:43.1456,zone:'desert',pop:'623k',infra:'Port, roads, railway',capital:true},
+  {name:'Malabo',country:'Equatorial Guinea',lat:3.7500,lng:8.7833,zone:'tropical',pop:'187k',infra:'Roads, port',capital:true},
+  {name:'Asmara',country:'Eritrea',lat:15.3229,lng:38.9251,zone:'desert',pop:'963k',infra:'Roads, buildings, railway',capital:true},
+  {name:'Mbabane',country:'Eswatini',lat:-26.3054,lng:31.1367,zone:'temperate',pop:'68k',infra:'Roads, buildings',capital:true},
+  {name:'Libreville',country:'Gabon',lat:0.4162,lng:9.4673,zone:'tropical',pop:'813k',infra:'Roads, port, buildings',capital:true},
+  {name:'Banjul',country:'Gambia',lat:13.4531,lng:-16.5775,zone:'tropical',pop:'34k',infra:'Roads, port',capital:true},
+  {name:'Conakry',country:'Guinea',lat:9.6412,lng:-13.5784,zone:'tropical',pop:'1.9M',infra:'Roads, port, buildings',capital:true},
+  {name:'Bissau',country:'Guinea-Bissau',lat:11.8636,lng:-15.5977,zone:'tropical',pop:'395k',infra:'Roads, port',capital:true},
+  {name:'Yamoussoukro',country:'Ivory Coast',lat:6.8276,lng:-5.2893,zone:'tropical',pop:'213k',infra:'Roads, basilica, buildings',capital:true},
+  {name:'Maseru',country:'Lesotho',lat:-29.3142,lng:27.4833,zone:'temperate',pop:'330k',infra:'Roads, buildings',capital:true},
+  {name:'Monrovia',country:'Liberia',lat:6.2907,lng:-10.7605,zone:'tropical',pop:'1.6M',infra:'Roads, port',capital:true},
+  {name:'Tripoli',country:'Libya',lat:32.8872,lng:13.1913,zone:'desert',pop:'1.2M',infra:'Roads, port, buildings',capital:true},
+  {name:'Antananarivo',country:'Madagascar',lat:-18.8792,lng:47.5079,zone:'tropical',pop:'3.3M',infra:'Roads, buildings',capital:true},
+  {name:'Lilongwe',country:'Malawi',lat:-13.9626,lng:33.7741,zone:'tropical',pop:'1.1M',infra:'Roads, buildings',capital:true},
+  {name:'Bamako',country:'Mali',lat:12.6392,lng:-8.0029,zone:'desert',pop:'2.7M',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Nouakchott',country:'Mauritania',lat:18.0858,lng:-15.9785,zone:'desert',pop:'1.1M',infra:'Roads, port',capital:true},
+  {name:'Port Louis',country:'Mauritius',lat:-20.1609,lng:57.4989,zone:'coastal',pop:'149k',infra:'Port, roads, buildings',capital:true},
+  {name:'Rabat',country:'Morocco',lat:34.0209,lng:-6.8416,zone:'mediterranean',pop:'577k',infra:'Roads, tram, port',capital:true},
+  {name:'Maputo',country:'Mozambique',lat:-25.9692,lng:32.5732,zone:'tropical',pop:'1.1M',infra:'Roads, port, buildings',capital:true},
+  {name:'Windhoek',country:'Namibia',lat:-22.5597,lng:17.0832,zone:'desert',pop:'431k',infra:'Roads, buildings',capital:true},
+  {name:'Niamey',country:'Niger',lat:13.5137,lng:2.1098,zone:'desert',pop:'1.3M',infra:'Roads, bridge, buildings',capital:true},
+  {name:'Kigali',country:'Rwanda',lat:-1.9441,lng:30.0619,zone:'tropical',pop:'1.1M',infra:'Roads, buildings, smart city',capital:true},
+  {name:'Freetown',country:'Sierra Leone',lat:8.4657,lng:-13.2317,zone:'tropical',pop:'1.1M',infra:'Roads, port',capital:true},
+  {name:'Mogadishu',country:'Somalia',lat:2.0469,lng:45.3182,zone:'coastal',pop:'2.4M',infra:'Roads, port, seawall',capital:true},
+  {name:'Juba',country:'South Sudan',lat:4.8594,lng:31.5713,zone:'tropical',pop:'500k',infra:'Roads, buildings',capital:true},
+  {name:'Khartoum',country:'Sudan',lat:15.5007,lng:32.5599,zone:'desert',pop:'6.2M',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Dodoma',country:'Tanzania',lat:-6.1722,lng:35.7395,zone:'tropical',pop:'410k',infra:'Roads, buildings',capital:true},
+  {name:'Lome',country:'Togo',lat:6.1375,lng:1.2123,zone:'tropical',pop:'837k',infra:'Roads, port',capital:true},
+  {name:'Tunis',country:'Tunisia',lat:36.8065,lng:10.1815,zone:'mediterranean',pop:'2.3M',infra:'Roads, metro, port',capital:true},
+  {name:'Kampala',country:'Uganda',lat:0.3476,lng:32.5825,zone:'tropical',pop:'3.6M',infra:'Roads, buildings',capital:true},
+  {name:'Lusaka',country:'Zambia',lat:-15.4167,lng:28.2833,zone:'tropical',pop:'3.3M',infra:'Roads, buildings',capital:true},
+  {name:'Harare',country:'Zimbabwe',lat:-17.8252,lng:31.0335,zone:'temperate',pop:'1.5M',infra:'Roads, buildings',capital:true},
+  // Asia — Additional Capitals
+  {name:'Kabul',country:'Afghanistan',lat:34.5553,lng:69.2075,zone:'temperate',pop:'4.6M',infra:'Roads, buildings',capital:true},
+  {name:'Thimphu',country:'Bhutan',lat:27.4716,lng:89.6386,zone:'temperate',pop:'115k',infra:'Roads, buildings',capital:true},
+  {name:'Bandar Seri Begawan',country:'Brunei',lat:4.9031,lng:114.9398,zone:'tropical',pop:'100k',infra:'Roads, port, buildings',capital:true},
+  {name:'Phnom Penh',country:'Cambodia',lat:11.5564,lng:104.9282,zone:'tropical',pop:'2.3M',infra:'Roads, bridges, port',capital:true},
+  {name:'Dili',country:'East Timor',lat:-8.5569,lng:125.5789,zone:'tropical',pop:'277k',infra:'Roads, port',capital:true},
+  {name:'Tehran',country:'Iran',lat:35.6892,lng:51.3890,zone:'desert',pop:'9.3M',infra:'Metro, roads, buildings',capital:true},
+  {name:'Baghdad',country:'Iraq',lat:33.3152,lng:44.3661,zone:'desert',pop:'7.7M',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Jerusalem',country:'Israel',lat:31.7683,lng:35.2137,zone:'mediterranean',pop:'965k',infra:'Roads, light rail, buildings',capital:true},
+  {name:'Amman',country:'Jordan',lat:31.9566,lng:35.9456,zone:'desert',pop:'4.2M',infra:'Roads, buildings',capital:true},
+  {name:'Astana',country:'Kazakhstan',lat:51.1801,lng:71.4460,zone:'arctic',pop:'1.2M',infra:'Roads, smart city, buildings',capital:true},
+  {name:'Pyongyang',country:'North Korea',lat:39.0392,lng:125.7625,zone:'temperate',pop:'3.1M',infra:'Roads, metro, buildings',capital:true},
+  {name:'Bishkek',country:'Kyrgyzstan',lat:42.8746,lng:74.5698,zone:'temperate',pop:'1.1M',infra:'Roads, buildings',capital:true},
+  {name:'Vientiane',country:'Laos',lat:17.9757,lng:102.6331,zone:'tropical',pop:'948k',infra:'Roads, bridges, buildings',capital:true},
+  {name:'Beirut',country:'Lebanon',lat:33.8938,lng:35.5018,zone:'mediterranean',pop:'2.4M',infra:'Roads, port, buildings',capital:true},
+  {name:'Male',country:'Maldives',lat:4.1755,lng:73.5093,zone:'coastal',pop:'133k',infra:'Roads, seawall, buildings',capital:true},
+  {name:'Naypyidaw',country:'Myanmar',lat:19.7633,lng:96.0785,zone:'tropical',pop:'925k',infra:'Roads, government buildings',capital:true},
+  {name:'Kathmandu',country:'Nepal',lat:27.7172,lng:85.3240,zone:'temperate',pop:'1.4M',infra:'Roads, buildings',capital:true},
+  {name:'Damascus',country:'Syria',lat:33.5138,lng:36.2765,zone:'desert',pop:'2.5M',infra:'Roads, buildings',capital:true},
+  {name:'Dushanbe',country:'Tajikistan',lat:38.5598,lng:68.7870,zone:'temperate',pop:'863k',infra:'Roads, buildings',capital:true},
+  {name:'Ashgabat',country:'Turkmenistan',lat:37.9601,lng:58.3260,zone:'desert',pop:'810k',infra:'Roads, marble buildings',capital:true},
+  {name:'Tashkent',country:'Uzbekistan',lat:41.2995,lng:69.2401,zone:'desert',pop:'2.9M',infra:'Metro, roads, buildings',capital:true},
+  {name:'Hanoi',country:'Vietnam',lat:21.0285,lng:105.8542,zone:'tropical',pop:'8.1M',infra:'Roads, bridges, buildings',capital:true},
+  {name:"Sana'a",country:'Yemen',lat:15.3694,lng:44.1910,zone:'desert',pop:'3.9M',infra:'Roads, buildings',capital:true},
+  // Americas — Additional Capitals
+  {name:'Nassau',country:'Bahamas',lat:25.0480,lng:-77.3554,zone:'tropical',pop:'280k',infra:'Roads, port, buildings',capital:true},
+  {name:'Bridgetown',country:'Barbados',lat:13.0975,lng:-59.6167,zone:'tropical',pop:'110k',infra:'Roads, port, buildings',capital:true},
+  {name:'Belmopan',country:'Belize',lat:17.2514,lng:-88.7590,zone:'tropical',pop:'20k',infra:'Roads, buildings',capital:true},
+  {name:'Sucre',country:'Bolivia',lat:-19.0196,lng:-65.2619,zone:'temperate',pop:'300k',infra:'Roads, buildings',capital:true},
+  {name:'San Jose',country:'Costa Rica',lat:9.9281,lng:-84.0907,zone:'tropical',pop:'340k',infra:'Roads, buildings',capital:true},
+  {name:'Roseau',country:'Dominica',lat:15.3017,lng:-61.3881,zone:'tropical',pop:'16k',infra:'Roads, port',capital:true},
+  {name:'Santo Domingo',country:'Dominican Republic',lat:18.4861,lng:-69.9312,zone:'tropical',pop:'3.3M',infra:'Roads, port, metro',capital:true},
+  {name:'Quito',country:'Ecuador',lat:-0.1807,lng:-78.4678,zone:'temperate',pop:'2.1M',infra:'Roads, metro, buildings',capital:true},
+  {name:'San Salvador',country:'El Salvador',lat:13.6929,lng:-89.2182,zone:'tropical',pop:'570k',infra:'Roads, buildings',capital:true},
+  {name:'Guatemala City',country:'Guatemala',lat:14.6349,lng:-90.5069,zone:'tropical',pop:'3.1M',infra:'Roads, buildings',capital:true},
+  {name:'Port-au-Prince',country:'Haiti',lat:18.5944,lng:-72.3074,zone:'tropical',pop:'2.8M',infra:'Roads, port, buildings',capital:true},
+  {name:'Tegucigalpa',country:'Honduras',lat:14.0723,lng:-87.2162,zone:'tropical',pop:'1.4M',infra:'Roads, buildings',capital:true},
+  {name:'Kingston',country:'Jamaica',lat:17.9970,lng:-76.7936,zone:'tropical',pop:'589k',infra:'Roads, port, buildings',capital:true},
+  {name:'Managua',country:'Nicaragua',lat:12.1328,lng:-86.2504,zone:'tropical',pop:'1.1M',infra:'Roads, buildings',capital:true},
+  {name:'Panama City',country:'Panama',lat:8.9936,lng:-79.5197,zone:'tropical',pop:'880k',infra:'Canal, roads, buildings',capital:true},
+  {name:'Asuncion',country:'Paraguay',lat:-25.2867,lng:-57.6470,zone:'tropical',pop:'525k',infra:'Roads, port, buildings',capital:true},
+  {name:'Paramaribo',country:'Suriname',lat:5.8520,lng:-55.2038,zone:'tropical',pop:'249k',infra:'Roads, port, buildings',capital:true},
+  {name:'Port of Spain',country:'Trinidad and Tobago',lat:10.6596,lng:-61.5089,zone:'tropical',pop:'544k',infra:'Roads, port, buildings',capital:true},
+  {name:'Montevideo',country:'Uruguay',lat:-34.9011,lng:-56.1645,zone:'coastal',pop:'1.4M',infra:'Roads, port, buildings',capital:true},
+  // Pacific — Capitals
+  {name:'Suva',country:'Fiji',lat:-18.1416,lng:178.4419,zone:'tropical',pop:'93k',infra:'Roads, port, buildings',capital:true},
+  {name:'South Tarawa',country:'Kiribati',lat:1.3291,lng:172.9790,zone:'tropical',pop:'63k',infra:'Roads, seawall',capital:true},
+  {name:'Port Moresby',country:'Papua New Guinea',lat:-9.4438,lng:147.1803,zone:'tropical',pop:'364k',infra:'Roads, port, buildings',capital:true},
+  {name:'Apia',country:'Samoa',lat:-13.8314,lng:-171.7518,zone:'tropical',pop:'37k',infra:'Roads, port',capital:true},
+  {name:'Honiara',country:'Solomon Islands',lat:-9.4319,lng:160.0523,zone:'tropical',pop:'82k',infra:'Roads, port',capital:true},
+  {name:"Nuku'alofa",country:'Tonga',lat:-21.1394,lng:-175.2049,zone:'tropical',pop:'23k',infra:'Roads, port',capital:true},
+  {name:'Port Vila',country:'Vanuatu',lat:-17.7334,lng:168.3218,zone:'tropical',pop:'51k',infra:'Roads, port',capital:true},
+];
+
+const INFRA={
+  road:{sol:[{t:'Material',v:'Zone-optimised asphalt: heat-resistant PMA for hot zones, frost-resistant for arctic'},{t:'Coating',v:'Reflective or anti-ice surface treatment depending on climate zone'},{t:'Schedule',v:'Monthly inspections in high-stress zones; quarterly in temperate'}],sched:[{l:'Crack inspection',d:30,c:'#E24B4A'},{l:'Surface cleaning',d:14,c:'#EF9F27'},{l:'Full resurfacing',d:365,c:'#378ADD'},{l:'Drainage check',d:90,c:'#1D9E75'}],mat:['Zone-matched asphalt mix','Surface treatment coating','Thermal expansion joints','Edge barriers'],base:12000,cal:[4,4,5,5,6,6,6,5,5,4,4,4]},
+  solar:{sol:[{t:'Cleaning',v:'Automated dry-brush + air cleaning schedule per dust level'},{t:'Coating',v:'Anti-reflective nano-coating; UV-stabilised in high-irradiance zones'},{t:'Monitoring',v:'IV-curve and thermal imaging for degradation detection'}],sched:[{l:'Panel cleaning',d:10,c:'#E24B4A'},{l:'IV-curve check',d:7,c:'#EF9F27'},{l:'Inverter service',d:180,c:'#378ADD'},{l:'Full audit',d:365,c:'#1D9E75'}],mat:['Anti-reflective nano-coating','Tempered + AR glass','UV-stable frames','Climate-rated mounts'],base:8000,cal:[3,3,4,5,7,8,8,7,5,4,3,3]},
+  building:{sol:[{t:'Insulation',v:'Climate-appropriate insulation: ETICS for hot zones, vapour barriers for arctic'},{t:'Coating',v:'Anti-corrosion epoxy in coastal/humid zones; reflective coating in desert'},{t:'Ventilation',v:'Active ventilation in tropical zones; thermal mass in desert/mediterranean'}],sched:[{l:'Facade inspection',d:90,c:'#E24B4A'},{l:'HVAC servicing',d:30,c:'#EF9F27'},{l:'Corrosion check',d:180,c:'#378ADD'},{l:'Structural audit',d:365,c:'#1D9E75'}],mat:['Climate-spec insulation','Anti-corrosion epoxy','Low-e / solar glazing','Thermal mass concrete'],base:15000,cal:[2,2,3,3,4,4,4,4,3,3,2,2]},
+  bridge:{sol:[{t:'Joints',v:'Modular expansion joints matched to temperature swing amplitude'},{t:'Protection',v:'Cathodic protection in marine; de-icing systems in arctic zones'},{t:'Coating',v:'Zone-matched protective coating: zinc-rich in coastal, epoxy elsewhere'}],sched:[{l:'Joint inspection',d:60,c:'#E24B4A'},{l:'Bearing check',d:90,c:'#EF9F27'},{l:'Deck re-coating',d:730,c:'#378ADD'},{l:'Full structural',d:365,c:'#1D9E75'}],mat:['Modular expansion joints','Cathodic protection','Zone-matched primer','Epoxy deck overlay'],base:25000,cal:[1,1,2,2,3,3,3,3,2,2,1,1]},
+  pipeline:{sol:[{t:'Shielding',v:'UV-stabilised sleeve in desert; insulated sleeve in arctic; corrosion wrap in coastal'},{t:'Burial',v:'Depth per zone: 1.2m sandy, 1.5m arctic permafrost, 0.9m temperate'},{t:'Monitoring',v:'Acoustic leak sensors every 500m; temperature probes in arctic'}],sched:[{l:'Leak scan',d:14,c:'#E24B4A'},{l:'Cathodic test',d:180,c:'#EF9F27'},{l:'Sleeve inspection',d:365,c:'#378ADD'},{l:'Full hydro test',d:730,c:'#1D9E75'}],mat:['Zone-matched outer sleeve','Geotextile / insulation wrap','Acoustic sensors','Corrosion-inhibitor coating'],base:18000,cal:[2,2,3,3,4,5,5,4,3,3,2,2]},
+};
+const CURR={OMR:1,USD:2.6,EUR:2.4,GBP:2.0,AED:9.55,SAR:9.75};
+const SEASON=[28,30,35,42,52,68,72,70,58,44,34,28];
+
+let S={infra:'road',zone:'desert',temp:47,hum:65,wind:30,costRisk:'low'};
+let wx={};
+let lmap,mapInit=false,costChart,cmpChart;
+let cmpCities={a:null,b:null};
+let lastSearchResult=null;
+
+function riskScore(t,h,w,zone){
+  const z=ZONES[zone]||ZONES.desert;
+  const f=z.factors;
+  let ts=t>50?30:t>45?22:t>35?14:t>20?8:t>0?5:t>-15?10:18;
+  let hs=h>85?18:h>70?13:h>50?8:4;
+  let ws=w>100?14:w>60?10:w>30?6:3;
+  let score=Math.min(100,Math.round((ts*f.temp+hs*f.hum+ws*f.wind)));
+  return{score,f:[{l:'Temperature stress',v:Math.round(ts*f.temp),max:42,c:'#E24B4A'},{l:'Humidity / corrosion',v:Math.round(hs*f.hum),max:28,c:'#378ADD'},{l:'Wind / storm load',v:Math.round(ws*f.wind),max:20,c:'#1D9E75'},{l:'Zone multiplier',v:Math.round((f.temp+f.hum+f.wind)/3*10),max:20,c:'#EF9F27'}]};
+}
+function rLbl(s){return s>=70?'Critical':s>=50?'High':s>=30?'Medium':'Low';}
+function rCol(s){return s>=70?'#A32D2D':s>=50?'#E24B4A':s>=30?'#EF9F27':'#639922';}
+function rBadge(s){return s>=70?'bcr':s>=50?'bhi':s>=30?'bmd':'bok';}
+function zoneFromWx(t,h,w){
+  if(t>38&&h<40)return'desert';
+  if(t>24&&h>75)return'tropical';
+  if(h>70&&w>25)return'coastal';
+  if(t<5)return'arctic';
+  if(t>20&&h<55)return'mediterranean';
+  return'temperate';
+}
+
+function buildZoneBtns(){
+  const wrap=document.getElementById('zone-btns');
+  wrap.innerHTML='';
+  Object.entries(ZONES).forEach(([k,v])=>{
+    const b=document.createElement('div');
+    b.className='zone-badge'+(k===S.zone?' on':'');
+    b.textContent=v.label;
+    if(k===S.zone){b.style.background=v.color+'22';b.style.borderColor=v.color;b.style.color=v.color;}
+    b.onclick=()=>setZone(k);
+    b.id='zb-'+k;
+    wrap.appendChild(b);
+  });
+}
+function setZone(z){
+  S.zone=z;
+  document.querySelectorAll('.zone-badge').forEach(el=>el.classList.remove('on'));
+  const b=document.getElementById('zb-'+z);
+  if(b){b.classList.add('on');const v=ZONES[z];b.style.background=v.color+'22';b.style.borderColor=v.color;b.style.color=v.color;}
+  document.getElementById('ms').textContent=ZONES[z].label;
+  document.getElementById('mzs').textContent=ZONES[z].desc.substring(0,30)+'…';
+  renderPredict();
+}
+
+function renderPredict(){
+  const{score,f}=riskScore(S.temp,S.hum,S.wind,S.zone);
+  const col=rCol(score);
+  const circ=2*Math.PI*38;
+  document.getElementById('ring').style.strokeDashoffset=circ*(1-score/100);
+  document.getElementById('ring').style.stroke=col;
+  document.getElementById('rnum').textContent=score;
+  const rb=document.getElementById('rbadge');rb.textContent=rLbl(score)+' risk';rb.className='badge '+rBadge(score);
+  const sm={Critical:'Extreme combined stressors — immediate intervention required.',High:'Severe conditions. Action needed within days.',Medium:'Moderate risk. Schedule maintenance this month.',Low:'Within safe range. Standard schedule.'};
+  document.getElementById('rsum').textContent=sm[rLbl(score)];
+  let fh='';f.forEach(x=>{const p=Math.round(x.v/x.max*100);fh+=`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:2px;font-family:'DM Sans',sans-serif"><span>${x.l}</span><span style="color:var(--color-text-primary);font-weight:500;font-family:'Syne',sans-serif">${x.v}/${x.max}</span></div><div class="rbar-w"><div class="rbar" style="width:${p}%;background:${x.c}"></div></div></div>`;});
+  document.getElementById('rfact').innerHTML=fh;
+  let rh='';INFRA[S.infra].sol.forEach(x=>{rh+=`<div class="rec"><span class="rt">${x.t}</span>${x.v}</div>`;});
+  document.getElementById('rrec').innerHTML=rh;
+  const days=score>=70?7:score>=50?14:score>=30?30:90;
+  document.getElementById('ninsp').textContent=days+' days';
+  const ui=document.getElementById('urg');ui.textContent=score>=70?'Immediate':score>=50?'High':score>=30?'Moderate':'Routine';ui.style.color=col;
+}
+
+async function fetchWx(lat,lng){
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature,surface_pressure,uv_index&wind_speed_unit=kmh&timezone=auto`);const d=await r.json();const c=d.current;return{temp:Math.round(c.temperature_2m),hum:Math.round(c.relative_humidity_2m),wind:Math.round(c.wind_speed_10m),app:Math.round(c.apparent_temperature),pres:Math.round(c.surface_pressure),uvi:Math.round(c.uv_index||0)};}catch{return null;}
+}
+
+async function initWeather(){
+  const w=await fetchWx(23.5880,58.3829);
+  if(w){
+    wx=w;S.temp=w.temp;S.hum=w.hum;S.wind=w.wind;S.zone=zoneFromWx(w.temp,w.hum,w.wind);
+    document.getElementById('mt').textContent=w.temp+'°C';
+    document.getElementById('mts').textContent=w.temp>45?'Extreme heat':w.temp>30?'Hot':'Moderate';
+    const ct=document.getElementById('chip-t');ct.textContent=w.temp>45?'Extreme':w.temp>30?'Hot':w.temp>15?'Warm':'Cool';ct.style.background=w.temp>45?'#FCEBEB':w.temp>30?'#FAEEDA':'#EAF3DE';ct.style.color=w.temp>45?'#791F1F':w.temp>30?'#412402':'#27500A';
+    document.getElementById('mh').textContent=w.hum+'%';document.getElementById('mhs').textContent=w.hum>70?'High':w.hum>50?'Moderate':'Low';
+    document.getElementById('mw').textContent=w.wind+' km/h';document.getElementById('mws').textContent=w.wind>80?'Storm risk':w.wind>40?'Elevated':'Normal';
+    document.getElementById('ms').textContent=ZONES[S.zone].label;document.getElementById('mzs').textContent=ZONES[S.zone].desc.substring(0,30)+'…';
+    document.getElementById('sl-t').value=w.temp;document.getElementById('sv-t').textContent=w.temp+'°C';
+    document.getElementById('sl-h').value=w.hum;document.getElementById('sv-h').textContent=w.hum+'%';
+    document.getElementById('sl-w').value=w.wind;document.getElementById('sv-w').textContent=w.wind+' km/h';
+    buildZoneBtns();renderPredict();renderSensors();calc();
+  }
+}
+
+async function initMap(){
+  if(!window.L||mapInit)return;mapInit=true;
+  lmap=L.map('leaflet-map',{zoomControl:true,scrollWheelZoom:false}).setView([20,20],2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18}).addTo(lmap);
+  for(const city of WORLD_CITIES){
+    const w=await fetchWx(city.lat,city.lng);
+    const t=w?w.temp:28,h=w?w.hum:55,wi=w?w.wind:20;
+    const z=w?zoneFromWx(t,h,wi):city.zone;
+    const{score}=riskScore(t,h,wi,z);const col=rCol(score),lbl=rLbl(score);
+    const sz=score>=70?14:score>=50?11:9;
+    const capStyle=city.capital?{weight:3,dashArray:null}:{weight:2,dashArray:'3,2'};
+    const m=L.circleMarker([city.lat,city.lng],{radius:city.capital?sz+2:sz,fillColor:col,color:'#fff',...capStyle,opacity:1,fillOpacity:0.88}).addTo(lmap);
+    const pop=`<div style="font-family:sans-serif;font-size:12px;min-width:190px;line-height:1.6"><div style="font-weight:700;font-size:13px;margin-bottom:3px">${city.name}${city.capital?' <span style=\\"font-size:10px;background:#EF9F27;color:#fff;padding:1px 6px;border-radius:10px;margin-left:4px\\">Capital</span>':''}</div><div style="font-size:10px;color:#888;margin-bottom:5px">${city.country} · ${ZONES[z].label} · Pop. ${city.pop}</div><span style="background:${col};color:#fff;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600">${lbl} · ${score}/100</span>${w?`<div style="margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:11px;color:#555"><span>Temp</span><strong>${t}°C</strong><span>Humidity</span><strong>${h}%</strong><span>Wind</span><strong>${wi} km/h</strong><span>Feels like</span><strong>${w.app}°C</strong></div>`:'<div style="color:#aaa;font-size:11px;margin-top:5px">Weather unavailable</div>'}<div style="font-size:10px;color:#aaa;margin-top:6px;border-top:1px solid #eee;padding-top:4px">${city.infra}</div></div>`;
+    m.bindPopup(pop,{maxWidth:220});
+    m.on('click',()=>{
+      const cp=document.getElementById('city-panel');cp.style.display='block';
+      cp.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="font-size:14px;font-weight:500;color:var(--color-text-primary);font-family:'Syne',sans-serif">${city.name}</div><span class="badge ${rBadge(score)}">${lbl} · ${score}/100</span><div style="margin-left:auto;font-size:11px;padding:2px 8px;border-radius:20px;font-family:'DM Sans',sans-serif" style="background:${ZONES[z].color}22;color:${ZONES[z].color}">${ZONES[z].label}</div></div>${w?`<div class="city-grid"><div class="cstat"><div class="csn">Temp</div><div class="csv">${t}°C</div></div><div class="cstat"><div class="csn">Humidity</div><div class="csv">${h}%</div></div><div class="cstat"><div class="csn">Wind</div><div class="csv">${wi} km/h</div></div><div class="cstat"><div class="csn">Feels like</div><div class="csv">${w.app}°C</div></div><div class="cstat"><div class="csn">UV index</div><div class="csv">${w.uvi}</div></div><div class="cstat"><div class="csn">Pressure</div><div class="csv">${w.pres} hPa</div></div><div class="cstat"><div class="csn">Climate zone</div><div class="csv" style="font-size:12px">${ZONES[z].label}</div></div><div class="cstat"><div class="csn">Risk score</div><div class="csv" style="color:${col}">${score}/100</div></div></div>`:'<div style="font-size:12px;color:var(--color-text-tertiary)">Live weather unavailable.</div>'}<div style="font-size:10px;color:var(--color-text-tertiary);margin-top:7px">${city.infra} · ${city.country} · Pop. ${city.pop}</div>`;
+    });
+  }
+}
+
+function doSearch(q){
+  q=q.trim().toLowerCase();
+  const el=document.getElementById('search-results');
+  if(q.length<2){el.style.display='none';return;}
+  const matches=WORLD_CITIES.filter(c=>c.name.toLowerCase().includes(q)||c.country.toLowerCase().includes(q)).slice(0,8);
+  if(!matches.length){el.style.display='none';return;}
+  el.innerHTML=matches.map(c=>`<div class="sr-item" onclick="selectSearchCity('${c.name}')"><div>${c.name}</div><div class="sr-sub">${c.country} · ${ZONES[c.zone].label}</div></div>`).join('');
+  el.style.display='block';
+}
+
+async function selectSearchCity(name){
+  document.getElementById('search-results').style.display='none';
+  const city=WORLD_CITIES.find(c=>c.name===name);if(!city)return;
+  document.getElementById('city-search').value=name;
+  const w=await fetchWx(city.lat,city.lng);
+  const t=w?w.temp:28,h=w?w.hum:55,wi=w?w.wind:20;
+  const z=w?zoneFromWx(t,h,wi):city.zone;
+  const{score,f}=riskScore(t,h,wi,z);const col=rCol(score),lbl=rLbl(score);
+  lastSearchResult={city,w,t,h,wi,z,score,f};
+  document.getElementById('src-name').textContent=city.name+', '+city.country;
+  document.getElementById('src-region').textContent=ZONES[z].label+' zone · Pop. '+city.pop;
+  document.getElementById('src-badge').textContent=lbl+' · '+score+'/100';document.getElementById('src-badge').className='badge '+rBadge(score);
+  document.getElementById('src-stats').innerHTML=w?`<div class="cstat"><div class="csn">Temp</div><div class="csv">${t}°C</div></div><div class="cstat"><div class="csn">Humidity</div><div class="csv">${h}%</div></div><div class="cstat"><div class="csn">Wind</div><div class="csv">${wi} km/h</div></div><div class="cstat"><div class="csn">Feels like</div><div class="csv">${w.app}°C</div></div>`:'<div style="font-size:11px;color:var(--color-text-tertiary)">Weather unavailable</div>';
+  document.getElementById('src-infra').textContent=city.infra;
+  let fh='';f.forEach(x=>{const p=Math.round(x.v/x.max*100);fh+=`<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-bottom:2px;font-family:'DM Sans',sans-serif"><span>${x.l}</span><span style="color:var(--color-text-primary);font-weight:500">${x.v}/${x.max}</span></div><div class="rbar-w"><div class="rbar" style="width:${p}%;background:${x.c}"></div></div></div>`;});
+  document.getElementById('src-rfact').innerHTML=fh;
+  let rh='';INFRA[S.infra].sol.forEach(x=>{rh+=`<div class="rec"><span class="rt">${x.t}</span>${x.v}</div>`;});
+  document.getElementById('src-recs').innerHTML=rh;
+  document.getElementById('search-placeholder').style.display='none';
+  document.getElementById('search-result-card').style.display='block';
+}
+
+function addToCompare(){
+  if(!lastSearchResult)return;
+  if(!cmpCities.a){cmpCities.a=lastSearchResult;document.getElementById('cmp-search-a').value=lastSearchResult.city.name;}
+  else{cmpCities.b=lastSearchResult;document.getElementById('cmp-search-b').value=lastSearchResult.city.name;}
+  renderCompare();sw('compare');
+}
+
+function doCmpSearch(side,q){
+  q=q.trim().toLowerCase();
+  const el=document.getElementById('cmp-results-'+side);
+  if(q.length<2){el.style.display='none';return;}
+  const matches=WORLD_CITIES.filter(c=>c.name.toLowerCase().includes(q)||c.country.toLowerCase().includes(q)).slice(0,6);
+  if(!matches.length){el.style.display='none';return;}
+  el.innerHTML=matches.map(c=>`<div class="sr-item" onclick="selectCmpCity('${side}','${c.name}')"><div>${c.name}</div><div class="sr-sub">${c.country} · ${ZONES[c.zone].label}</div></div>`).join('');
+  el.style.display='block';
+}
+
+async function selectCmpCity(side,name){
+  document.getElementById('cmp-results-'+side).style.display='none';
+  document.getElementById('cmp-search-'+side).value=name;
+  const city=WORLD_CITIES.find(c=>c.name===name);if(!city)return;
+  const w=await fetchWx(city.lat,city.lng);
+  const t=w?w.temp:28,h=w?w.hum:55,wi=w?w.wind:20;
+  const z=w?zoneFromWx(t,h,wi):city.zone;
+  const{score,f}=riskScore(t,h,wi,z);
+  cmpCities[side]={city,w,t,h,wi,z,score,f};
+  renderCompare();
+}
+
+function renderCompare(){
+  if(!cmpCities.a&&!cmpCities.b){document.getElementById('cmp-placeholder').style.display='block';document.getElementById('cmp-result').style.display='none';return;}
+  document.getElementById('cmp-placeholder').style.display='none';
+  document.getElementById('cmp-result').style.display='block';
+  const cols=['#185FA5','#E24B4A'];
+  let cards='';
+  ['a','b'].forEach((side,i)=>{
+    const d=cmpCities[side];if(!d)return;
+    const col=rCol(d.score),lbl=rLbl(d.score);
+    cards+=`<div class="cmp-card" style="border-left:3px solid ${cols[i]}"><div class="cmp-head">${d.city.name}, ${d.city.country}</div><div style="margin-bottom:6px"><span class="badge ${rBadge(d.score)}">${lbl} · ${d.score}/100</span></div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;font-family:'DM Sans',sans-serif">${ZONES[d.z].label}</div>${d.w?`<div class="cmp-row"><span class="cl">Temp</span><strong style="color:var(--color-text-primary)">${d.t}°C</strong></div><div class="cmp-row"><span class="cl">Humidity</span><strong style="color:var(--color-text-primary)">${d.h}%</strong></div><div class="cmp-row"><span class="cl">Wind</span><strong style="color:var(--color-text-primary)">${d.wi} km/h</strong></div>`:'<div style="font-size:11px;color:var(--color-text-tertiary)">No live data</div>'}</div>`;
+  });
+  document.getElementById('cmp-cards').innerHTML=cards;
+  if(cmpCities.a&&cmpCities.b){
+    const a=cmpCities.a,b=cmpCities.b;
+    const labels=a.f.map(x=>x.l.replace(' stress','').replace(' / ','/'));
+    const da=a.f.map(x=>x.v),db=b.f.map(x=>x.v);
+    if(cmpChart)cmpChart.destroy();
+    const ctx=document.getElementById('cmp-chart');
+    if(ctx)cmpChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:a.city.name,data:da,backgroundColor:'rgba(24,95,165,0.2)',borderColor:'#185FA5',borderWidth:1.5},{label:b.city.name,data:db,backgroundColor:'rgba(226,75,74,0.2)',borderColor:'#E24B4A',borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#888',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#888',font:{size:10}},grid:{color:'rgba(128,128,128,.1)'}}}}});
+    const winner=a.score<b.score?a.city.name:b.city.name;
+    const diff=Math.abs(a.score-b.score);
+    document.getElementById('cmp-winner').innerHTML=`<i class="ti ti-shield-check" style="font-size:14px;margin-right:5px" aria-hidden="true"></i><strong style="color:var(--color-text-primary)">${winner}</strong> has lower infrastructure risk by <strong style="color:var(--color-text-primary)">${diff} points</strong> under current live conditions.`;
+  }
+}
+function clearCompare(){cmpCities={a:null,b:null};document.getElementById('cmp-search-a').value='';document.getElementById('cmp-search-b').value='';document.getElementById('cmp-result').style.display='none';document.getElementById('cmp-placeholder').style.display='block';}
+
+function calc(){
+  const infra=document.getElementById('ci').value;
+  const qty=parseInt(document.getElementById('cq').value)||1;
+  const age=parseInt(document.getElementById('cage').value);
+  const strat=document.getElementById('cstrat').value;
+  const r=S.costRisk;
+  const curr=document.getElementById('ccurr').value;
+  const fx=CURR[curr]||1;
+  const base=INFRA[infra].base;
+  const rm={low:1,medium:1.35,high:1.8};
+  const am=1+age*0.04;
+  const sm={reactive:1,preventive:0.65,predictive:0.45};
+  const ann=Math.round(base*qty*rm[r]*am*sm[strat]*fx);
+  const react=Math.round(base*qty*rm[r]*am*fx);
+  const prev=Math.round(base*qty*rm[r]*am*0.65*fx);
+  const pred=Math.round(base*qty*rm[r]*am*0.45*fx);
+  const sav=react-ann;const roi=Math.round((sav/ann)*100);
+  const lf=strat==='predictive'?'3.2×':strat==='preventive'?'1.8×':'1.0×';
+  const fmt=n=>curr+' '+n.toLocaleString();
+  document.getElementById('csav').textContent=fmt(sav);document.getElementById('croi').textContent=roi+'%';document.getElementById('clife').textContent=lf;
+  document.getElementById('cost-result').innerHTML=`<div class="cr-row"><span class="lbl">Base unit cost</span><span style="color:var(--color-text-primary)">${fmt(Math.round(base*fx))}</span></div><div class="cr-row"><span class="lbl">Quantity</span><span style="color:var(--color-text-primary)">${qty} units</span></div><div class="cr-row"><span class="lbl">Risk multiplier</span><span style="color:var(--color-text-primary)">${rm[r]}×</span></div><div class="cr-row"><span class="lbl">Age factor</span><span style="color:var(--color-text-primary)">${am.toFixed(2)}×</span></div><div class="cr-row"><span class="lbl">Strategy</span><span style="color:var(--color-text-primary)">${Math.round(sm[strat]*100)}% of reactive</span></div><div class="cr-row" style="border-top:0.5px solid var(--color-border-secondary)"><span>Annual (${strat})</span><span style="color:${strat==='predictive'?'#1D9E75':strat==='preventive'?'#EF9F27':'#E24B4A'}">${fmt(ann)}</span></div><div class="cr-row"><span class="lbl">Saving</span><span style="color:#1D9E75;font-weight:500">${fmt(sav)}</span></div>`;
+  if(costChart)costChart.destroy();
+  const ctx=document.getElementById('cost-chart');if(!ctx)return;
+  const yrs=Array.from({length:10},(_,i)=>'Y'+(i+1));
+  costChart=new Chart(ctx,{type:'bar',data:{labels:yrs,datasets:[{label:'Reactive',data:yrs.map((_,i)=>Math.round(react*(1+i*0.03))),backgroundColor:'rgba(226,75,74,0.18)',borderColor:'#E24B4A',borderWidth:1.5},{label:'Preventive',data:yrs.map((_,i)=>Math.round(prev*(1+i*0.015))),backgroundColor:'rgba(239,159,39,0.18)',borderColor:'#EF9F27',borderWidth:1.5},{label:'AI',data:yrs.map((_,i)=>Math.round(pred*(1+i*0.005))),backgroundColor:'rgba(29,158,117,0.18)',borderColor:'#1D9E75',borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#888',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#888',font:{size:10},callback:v=>curr+' '+Math.round(v/1000)+'k'},grid:{color:'rgba(128,128,128,.1)'}}}}});
+}
+
+function renderSensors(){
+  const s=[{n:'Temperature',v:S.temp+'°C',t:S.temp>45?'Critical':S.temp<0?'Freeze risk':'Normal',tc:S.temp>45||S.temp<0?'#D85A30':'#1D9E75'},{n:'Humidity',v:S.hum+'%',t:S.hum>70?'High':S.hum<20?'Low':'Normal',tc:S.hum>70?'#BA7517':'#1D9E75'},{n:'Wind speed',v:S.wind+' km/h',t:S.wind>80?'Storm':'OK',tc:S.wind>80?'#D85A30':'#1D9E75'},{n:'Climate zone',v:ZONES[S.zone].label,t:'AI detected',tc:'#185FA5'},{n:'UV index',v:wx.uvi!==undefined?wx.uvi+' UVI':'—',t:'Live',tc:'#D85A30'},{n:'Feels like',v:wx.app!==undefined?wx.app+'°C':'—',t:'Live',tc:'#BA7517'},{n:'Pressure',v:wx.pres!==undefined?wx.pres+' hPa':'—',t:'Live',tc:'#1D9E75'},{n:'Solar irrad.',v:'~850 W/m²',t:'Estimated',tc:'#EF9F27'},{n:'Corrosion idx',v:'Zone-adjusted',t:'AI model',tc:'#BA7517'}];
+  document.getElementById('sensor-grid').innerHTML=s.map(x=>`<div class="sc"><div class="sn">${x.n}</div><div class="sv2">${x.v}</div><div class="st" style="color:${x.tc}">${x.t}</div></div>`).join('');
+}
+
+function exportPDF(){
+  const{score}=riskScore(S.temp,S.hum,S.wind,S.zone);
+  const now=new Date();
+  const report=`INFRAGUARD AI — GLOBAL INFRASTRUCTURE RISK REPORT
+Generated: ${now.toLocaleString()}
+================================================
+
+CURRENT CONDITIONS
+Temperature:  ${S.temp}°C
+Humidity:     ${S.hum}%
+Wind speed:   ${S.wind} km/h
+Climate zone: ${ZONES[S.zone].label}
+Infrastructure: ${S.infra.toUpperCase()}
+
+RISK ASSESSMENT
+Overall risk score: ${score}/100
+Risk level:         ${rLbl(score)}
+Urgency:           ${score>=70?'Immediate':score>=50?'High':score>=30?'Moderate':'Routine'}
+Next inspection:   ${score>=70?7:score>=50?14:score>=30?30:90} days
+
+ZONE DESCRIPTION
+${ZONES[S.zone].desc}
+
+AI RECOMMENDATIONS
+${INFRA[S.infra].sol.map((x,i)=>`${i+1}. ${x.t}: ${x.v}`).join('\n')}
+
+MAINTENANCE SCHEDULE
+${INFRA[S.infra].sched.map(x=>`• ${x.l}: every ${x.d} days`).join('\n')}
+
+RECOMMENDED MATERIALS
+${INFRA[S.infra].mat.map(x=>`• ${x}`).join('\n')}
+
+================================================
+InfraGuard AI v3.0 — Global Edition
+Powered by Open-Meteo live weather data
+`;
+  const blob=new Blob([report],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`InfraGuard_Report_${S.zone}_${now.toISOString().slice(0,10)}.txt`;a.click();
+}
+
+function buildLogos(){
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const bg=isDark?'#0C447C':'#185FA5';
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('width','36');s.setAttribute('height','36');s.setAttribute('viewBox','0 0 36 36');
+  s.innerHTML=`<rect width="36" height="36" rx="9" fill="${bg}"/><path d="M6 26 L12 15 L18 20 L24 11 L30 26 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="11" r="2.5" fill="#EF9F27"/>`;
+  document.getElementById('main-logo').appendChild(s);
+  const partners=[{n:'Open-Meteo',c:isDark?'#1D9E75':'#0F6E56',icon:'<i class="ti ti-cloud" aria-hidden="true"></i>'},{n:'200 cities',c:isDark?'#EF9F27':'#BA7517',icon:'<i class="ti ti-world" aria-hidden="true"></i>'},{n:'6 climate zones',c:isDark?'#378ADD':'#185FA5',icon:'<i class="ti ti-layers-intersect" aria-hidden="true"></i>'},{n:'Risk Commander',c:isDark?'#9966CC':'#6B3FA0',icon:'<i class="ti ti-device-gamepad-2" aria-hidden="true"></i>'}];
+  const pw=document.getElementById('partner-pills');
+  partners.forEach(p=>{const d=document.createElement('div');d.className='pill';d.style.color=p.c;d.innerHTML=p.icon+' <span>'+p.n+'</span>';pw.appendChild(d);});
+}
+
+function updateDateTime(){
+  const now=new Date();
+  document.getElementById('dt-time').textContent=now.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  document.getElementById('dt-date').textContent=now.toLocaleDateString('en',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+}
+
+function setI(t){S.infra=t;['road','solar','building','bridge','pipeline'].forEach(x=>{const e=document.getElementById('ib-'+x);if(e)e.classList.toggle('on',x===t);});renderPredict();}
+function setCR(r){S.costRisk=r;['low','med','high'].forEach(x=>document.getElementById('crl-'+x).classList.toggle('on',x===r));calc();}
+function ot(v){S.temp=parseInt(v);document.getElementById('sv-t').textContent=v+'°C';document.getElementById('mt').textContent=v+'°C';renderPredict();}
+function oh(v){S.hum=parseInt(v);document.getElementById('sv-h').textContent=v+'%';document.getElementById('mh').textContent=v+'%';renderPredict();}
+function ow(v){S.wind=parseInt(v);document.getElementById('sv-w').textContent=v+' km/h';document.getElementById('mw').textContent=v+' km/h';renderPredict();}
+function runAI(){const b=document.querySelector('.abtn');b.textContent='Analysing...';b.disabled=true;setTimeout(()=>{renderPredict();b.textContent='Run AI analysis';b.disabled=false;},600);}
+
+function sw(name){
+  const tabs=['predict','map','search','compare','cost','iot','game'];
+  tabs.forEach(t=>{document.getElementById('tab-'+t).style.display=t===name?'block':'none';});
+  document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('on',tabs[i]===name);});
+  if(name==='map'&&!mapInit)setTimeout(initMap,60);
+  if(name==='cost')calc();
+  if(name==='iot')renderSensors();
+}
+
+
+// ===== RISK COMMANDER GAME =====
+let gameMode='easy';
+let gameRounds=5;
+let gameCurrent=0;
+let gameTotal=0;
+let gameHistory=[];
+let gameCityPool=[];
+let gameCurrCity=null;
+let gameCurrData=null;
+let gameBest=parseInt(localStorage.getItem('ig_best')||'0');
+
+function showGameScreen(id){
+  ['game-start-screen','game-play-screen','game-result-screen','game-end-screen'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el)el.style.display=s===id?'block':'none';
+  });
+}
+
+function updateGameUI(){
+  document.getElementById('game-score').textContent=gameTotal;
+  document.getElementById('game-round').textContent=gameCurrent+'/'+gameRounds;
+  document.getElementById('game-best').textContent=gameBest>0?gameBest:'—';
+}
+
+async function startGame(mode){
+  gameMode=mode;
+  gameRounds=mode==='hard'?8:5;
+  gameCurrent=0;gameTotal=0;gameHistory=[];
+  // shuffle cities
+  gameCityPool=[...WORLD_CITIES].sort(()=>Math.random()-.5).slice(0,gameRounds);
+  updateGameUI();
+  showGameScreen('game-play-screen');
+  await loadGameRound();
+}
+
+async function loadGameRound(){
+  gameCurrCity=gameCityPool[gameCurrent];
+  document.getElementById('game-city-name').textContent=gameCurrCity.name;
+  document.getElementById('game-city-country').textContent=gameCurrCity.country+(gameCurrCity.capital?' ★ Capital':'');
+  const z=ZONES[gameCurrCity.zone];
+  const zb=document.getElementById('game-zone-badge');
+  zb.textContent=z.label+' zone';
+  zb.style.background=z.color+'22';zb.style.color=z.color;zb.style.borderColor=z.color;zb.style.border='0.5px solid '+z.color;
+  document.getElementById('game-wx-grid').innerHTML='<div class="mc"><div class="v">Loading...</div><div class="l">Fetching live weather</div></div>';
+  const w=await fetchWx(gameCurrCity.lat,gameCurrCity.lng);
+  const t=w?w.temp:gameCurrCity.zone==='desert'?44:gameCurrCity.zone==='arctic'?-8:24;
+  const h=w?w.hum:gameCurrCity.zone==='desert'?30:gameCurrCity.zone==='tropical'?80:55;
+  const wi=w?w.wind:20;
+  const zone=w?zoneFromWx(t,h,wi):gameCurrCity.zone;
+  gameCurrData={t,h,wi,zone,w};
+  const {score}=riskScore(t,h,wi,zone);
+  gameCurrData.actualScore=score;
+  document.getElementById('game-wx-grid').innerHTML=`
+    <div class="mc"><div class="v">${t}°C</div><div class="l">Temperature</div><div class="s">${t>45?'Extreme':t>30?'Hot':t<0?'Freezing':'Moderate'}</div></div>
+    <div class="mc"><div class="v">${h}%</div><div class="l">Humidity</div><div class="s">${h>75?'Very high':h>50?'Moderate':'Low'}</div></div>
+    <div class="mc"><div class="v">${wi} km/h</div><div class="l">Wind speed</div><div class="s">${wi>80?'Storm':wi>40?'Strong':'Normal'}</div></div>
+    <div class="mc"><div class="v" style="font-size:13px">${ZONES[zone].label}</div><div class="l">Climate zone</div><div class="s">${w?'Live':'Est.'}</div></div>
+  `;
+  const sl=document.getElementById('game-slider');sl.value=50;
+  document.getElementById('game-guess-num').textContent='50';
+  document.getElementById('game-guess-bar').style.width='50%';
+  document.getElementById('game-submit-btn').disabled=false;
+  document.getElementById('game-submit-btn').textContent='Submit Guess';
+  document.getElementById('game-round').textContent=(gameCurrent+1)+'/'+gameRounds;
+}
+
+function gameSliderMove(v){
+  document.getElementById('game-guess-num').textContent=v;
+  document.getElementById('game-guess-bar').style.width=v+'%';
+  const col=v>=70?'#A32D2D':v>=50?'#E24B4A':v>=30?'#EF9F27':'#639922';
+  document.getElementById('game-guess-bar').style.background=col;
+}
+
+function submitGuess(){
+  const guess=parseInt(document.getElementById('game-slider').value);
+  const actual=gameCurrData.actualScore;
+  const diff=Math.abs(guess-actual);
+  let pts=10,emoji='📍',title='Keep practising!',bg='#f5f5f5',color='#666';
+  if(diff<=5){pts=100;emoji='🎯';title='Perfect!';bg='#EAF3DE';color='#27500A';}
+  else if(diff<=10){pts=75;emoji='⚡';title='Great job!';bg='#FAEEDA';color='#412402';}
+  else if(diff<=20){pts=40;emoji='✅';title='Good guess!';bg='#E6F1FB';color='#0C447C';}
+  else{pts=10;emoji='📍';title='Off the mark';bg='#F5F5F5';color='var(--color-text-secondary)';}
+  gameTotal+=pts;
+  gameHistory.push({city:gameCurrCity.name,guess,actual,diff,pts});
+  updateGameUI();
+  const banner=document.getElementById('game-result-banner');
+  banner.style.background=bg;banner.style.color=color;
+  document.getElementById('game-result-emoji').textContent=emoji;
+  document.getElementById('game-result-title').textContent=title;
+  document.getElementById('game-result-detail').textContent=`+${pts} points · Off by ${diff} pts`;
+  document.getElementById('game-result-detail').style.color=color;
+  document.getElementById('game-your-guess').textContent=guess;
+  const an=document.getElementById('game-actual-score');
+  an.textContent=actual;an.style.color=rCol(actual);
+  const {f}=riskScore(gameCurrData.t,gameCurrData.h,gameCurrData.wi,gameCurrData.zone);
+  document.getElementById('game-explanation').innerHTML=`
+    <strong style="color:var(--color-text-primary)">${gameCurrCity.name}</strong> in the ${ZONES[gameCurrData.zone].label} zone scored <strong style="color:${rCol(actual)}">${actual}/100</strong> (${rLbl(actual)} risk).<br>
+    Key factors: Temp ${gameCurrData.t}°C · Humidity ${gameCurrData.h}% · Wind ${gameCurrData.wi} km/h.<br>
+    ${ZONES[gameCurrData.zone].desc}
+  `;
+  gameCurrent++;
+  const nextBtn=document.getElementById('game-next-btn');
+  nextBtn.textContent=gameCurrent>=gameRounds?'See Final Results →':'Next City →';
+  showGameScreen('game-result-screen');
+}
+
+function nextRound(){
+  if(gameCurrent>=gameRounds){endGame();return;}
+  showGameScreen('game-play-screen');
+  loadGameRound();
+}
+
+function endGame(){
+  if(gameTotal>gameBest){gameBest=gameTotal;try{localStorage.setItem('ig_best',gameBest);}catch(e){}}
+  const max=gameRounds*100;
+  const pct=Math.round(gameTotal/max*100);
+  let endEmoji='📍',rank='Trainee Engineer',detail='Keep studying the climate zones!';
+  if(pct>=90){endEmoji='🏆';rank='InfraGuard Master';detail='Extraordinary expertise — you see risk like an AI!';}
+  else if(pct>=75){endEmoji='🥇';rank='Senior Risk Analyst';detail='Excellent instincts. Very few reach this level!';}
+  else if(pct>=55){endEmoji='🥈';rank='Risk Analyst';detail='Solid performance. Study extremes to level up!';}
+  else if(pct>=35){endEmoji='🥉';rank='Junior Inspector';detail='Getting there! Focus on temperature-zone combos.';}
+  document.getElementById('game-end-emoji').textContent=endEmoji;
+  document.getElementById('game-end-title').textContent='Game Complete!';
+  document.getElementById('game-final-score').textContent=gameTotal+' pts';
+  document.getElementById('game-final-rank').textContent=rank+' · '+pct+'% accuracy';
+  document.getElementById('game-end-detail').textContent=detail+(gameTotal>=gameBest?' · NEW PERSONAL BEST!':'');
+  let history='<div class="h3">Round breakdown</div>';
+  gameHistory.forEach((r,i)=>{
+    history+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;font-family:'DM Sans',sans-serif">
+      <span style="color:var(--color-text-secondary)">${i+1}. ${r.city}</span>
+      <span style="display:flex;gap:12px;align-items:center">
+        <span style="color:var(--color-text-tertiary)">Guess: <strong style="color:var(--color-text-primary)">${r.guess}</strong></span>
+        <span style="color:var(--color-text-tertiary)">Actual: <strong style="color:${rCol(r.actual)}">${r.actual}</strong></span>
+        <span style="font-weight:500;color:${r.pts>=75?'#1D9E75':r.pts>=40?'#EF9F27':'#999'}">+${r.pts}</span>
+      </span>
+    </div>`;
+  });
+  document.getElementById('game-round-history').innerHTML=history;
+  updateGameUI();
+  showGameScreen('game-end-screen');
+}
+
+buildLogos();
+buildZoneBtns();
+updateDateTime();
+setInterval(updateDateTime,1000);
+initWeather();
+renderPredict();
+</script>
