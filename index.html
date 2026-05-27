@@ -1,6 +1,738 @@
 
 <h2 class="sr-only">InfraGuard AI — Global infrastructure risk intelligence dashboard with live weather, city search, comparison, and PDF export</h2>
 
+<!-- ===== INFRAGUARD AI — MODERNIZATION: ANIMATIONS, TRANSITIONS & MOBILE ===== -->
+<style>
+/* ─── CSS Custom Properties: spacing, timing, depth ─── */
+:root {
+  /* Spacing scale */
+  --ig-space-xs:  4px;
+  --ig-space-sm:  8px;
+  --ig-space-md:  12px;
+  --ig-space-lg:  16px;
+  --ig-space-xl:  24px;
+  --ig-space-2xl: 32px;
+
+  /* Animation timing */
+  --ig-dur-fast:   0.15s;
+  --ig-dur-base:   0.3s;
+  --ig-dur-slow:   0.5s;
+  --ig-ease:       cubic-bezier(0.4, 0, 0.2, 1);
+  --ig-ease-out:   cubic-bezier(0, 0, 0.2, 1);
+  --ig-ease-spring:cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layered shadow depths */
+  --ig-shadow-sm:  0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  --ig-shadow-md:  0 4px 12px rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  --ig-shadow-lg:  0 8px 24px rgba(0,0,0,0.45), 0 4px 8px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06);
+  --ig-shadow-xl:  0 16px 48px rgba(0,0,0,0.55), 0 8px 16px rgba(0,0,0,0.3);
+  --ig-shadow-glow:0 0 0 3px rgba(59,130,246,0.2), 0 4px 12px rgba(59,130,246,0.15);
+
+  /* Touch target minimum */
+  --ig-touch-min: 44px;
+
+  /* Fluid type scale */
+  --ig-text-xs:  clamp(9px,  1.8vw, 10px);
+  --ig-text-sm:  clamp(10px, 2vw,   12px);
+  --ig-text-base:clamp(12px, 2.5vw, 14px);
+  --ig-text-lg:  clamp(14px, 3vw,   17px);
+  --ig-text-xl:  clamp(16px, 3.5vw, 20px);
+  --ig-text-2xl: clamp(20px, 4vw,   26px);
+}
+
+/* ─── Smooth scroll ─── */
+html { scroll-behavior: smooth; }
+
+/* ─── GPU-accelerated will-change hints ─── */
+.tab, .ib, .sb, .abtn, .gbtn, .expbtn, .zone-badge, .sc, .mc, .card, .sr-item {
+  will-change: transform, opacity;
+}
+
+/* ─── Page-load fade-in ─── */
+@keyframes igFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes igFadeInFast {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes igSlideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes igSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes igScaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes igSpinSmooth {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes igPulseMetric {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.7; transform: scale(1.04); }
+}
+@keyframes igShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+@keyframes igRingDraw {
+  from { stroke-dashoffset: 239; }
+}
+@keyframes igBarGrow {
+  from { width: 0 !important; }
+}
+@keyframes igStagger {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes igBounceIn {
+  0%   { opacity: 0; transform: scale(0.8); }
+  60%  { transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes igGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+  50%       { box-shadow: 0 0 0 6px rgba(59,130,246,0.12); }
+}
+
+/* ─── Wrap entrance ─── */
+.wrap {
+  animation: igFadeIn 0.5s var(--ig-ease-out) both !important;
+}
+
+/* ─── Header ─── */
+.hdr {
+  animation: igSlideDown 0.4s var(--ig-ease-out) 0.05s both !important;
+  transition: box-shadow var(--ig-dur-base) var(--ig-ease) !important;
+}
+.hdr:hover {
+  box-shadow: var(--ig-shadow-lg) !important;
+}
+
+/* ─── Metric cards (g4 row) ─── */
+.mc {
+  transition:
+    transform    var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease) !important;
+  animation: igFadeIn 0.45s var(--ig-ease-out) both !important;
+}
+.mc:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--ig-shadow-lg) !important;
+  border-color: rgba(255,255,255,0.14) !important;
+}
+/* Stagger the 4 metric cards */
+.g4 > .mc:nth-child(1) { animation-delay: 0.08s !important; }
+.g4 > .mc:nth-child(2) { animation-delay: 0.14s !important; }
+.g4 > .mc:nth-child(3) { animation-delay: 0.20s !important; }
+.g4 > .mc:nth-child(4) { animation-delay: 0.26s !important; }
+
+/* ─── Tabs ─── */
+.tabs {
+  animation: igFadeIn 0.4s var(--ig-ease-out) 0.1s both !important;
+}
+.tab {
+  transition:
+    background     var(--ig-dur-base) var(--ig-ease),
+    color          var(--ig-dur-base) var(--ig-ease),
+    box-shadow     var(--ig-dur-base) var(--ig-ease),
+    transform      var(--ig-dur-fast) var(--ig-ease) !important;
+  min-height: var(--ig-touch-min) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.tab:hover:not(.on) {
+  background: rgba(255,255,255,0.05) !important;
+  color: #c5cdd9 !important;
+}
+.tab:active {
+  transform: scale(0.96) !important;
+}
+.tab.on {
+  animation: igScaleIn 0.2s var(--ig-ease-spring) both !important;
+}
+
+/* ─── Cards ─── */
+.card {
+  transition:
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease) !important;
+  animation: igFadeIn 0.45s var(--ig-ease-out) 0.15s both !important;
+}
+.card:hover {
+  box-shadow: var(--ig-shadow-lg) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+/* ─── Buttons — enhanced states ─── */
+.abtn {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease),
+    opacity      var(--ig-dur-fast) var(--ig-ease) !important;
+  min-height: var(--ig-touch-min) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+.abtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity var(--ig-dur-base) var(--ig-ease);
+  pointer-events: none;
+  border-radius: inherit;
+}
+.abtn:hover::after { opacity: 1; }
+.abtn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+}
+.abtn:active {
+  transform: scale(0.97) translateY(0) !important;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3) !important;
+}
+.abtn:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+.abtn:disabled::after { display: none; }
+
+/* Loading state spinner inside button */
+.abtn.loading {
+  pointer-events: none !important;
+  opacity: 0.8 !important;
+}
+.abtn.loading::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: igSpinSmooth 0.7s linear infinite;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+.gbtn {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    color        var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease) !important;
+  min-height: var(--ig-touch-min) !important;
+}
+.gbtn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--ig-shadow-md) !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+.gbtn:active { transform: scale(0.97) !important; }
+
+.expbtn {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    color        var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease) !important;
+  min-height: var(--ig-touch-min) !important;
+}
+.expbtn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--ig-shadow-md) !important;
+}
+.expbtn:active { transform: scale(0.97) !important; }
+
+/* ─── Infrastructure type buttons ─── */
+.ib {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    color        var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease) !important;
+  min-height: var(--ig-touch-min) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.ib:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--ig-shadow-sm) !important;
+}
+.ib:active { transform: scale(0.95) !important; }
+.ib.on {
+  animation: igScaleIn 0.2s var(--ig-ease-spring) both !important;
+  animation-fill-mode: none !important;
+}
+
+/* ─── Strategy / risk buttons ─── */
+.sb {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    color        var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease) !important;
+  min-height: var(--ig-touch-min) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.sb:hover { transform: translateY(-1px) !important; }
+.sb:active { transform: scale(0.95) !important; }
+
+/* ─── Zone badges ─── */
+.zone-badge {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    color        var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease) !important;
+  min-height: 32px !important;
+}
+.zone-badge:hover {
+  transform: translateY(-1px) scale(1.03) !important;
+  box-shadow: var(--ig-shadow-sm) !important;
+}
+.zone-badge:active { transform: scale(0.96) !important; }
+
+/* ─── Sensor / stat cards ─── */
+.sc {
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease) !important;
+}
+.sc:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--ig-shadow-md) !important;
+  border-color: rgba(255,255,255,0.14) !important;
+}
+
+/* ─── Risk ring animation ─── */
+#ring {
+  transition: stroke-dashoffset 0.7s var(--ig-ease-out), stroke 0.4s var(--ig-ease) !important;
+}
+
+/* ─── Risk score number pulse on update ─── */
+.score-n {
+  transition: color 0.4s var(--ig-ease) !important;
+}
+
+/* ─── Progress bars ─── */
+.rbar, .tl-b {
+  transition: width 0.6s var(--ig-ease-out) !important;
+  animation: igBarGrow 0.6s var(--ig-ease-out) both !important;
+}
+
+/* ─── Recommendation items — staggered entrance ─── */
+.rec {
+  animation: igStagger 0.35s var(--ig-ease-out) both !important;
+  transition:
+    background   var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-fast) var(--ig-ease) !important;
+}
+.rec:hover {
+  transform: translateX(3px) !important;
+  border-left-color: #3b82f6 !important;
+}
+#rrec .rec:nth-child(1) { animation-delay: 0.05s !important; }
+#rrec .rec:nth-child(2) { animation-delay: 0.12s !important; }
+#rrec .rec:nth-child(3) { animation-delay: 0.19s !important; }
+#src-recs .rec:nth-child(1) { animation-delay: 0.05s !important; }
+#src-recs .rec:nth-child(2) { animation-delay: 0.12s !important; }
+#src-recs .rec:nth-child(3) { animation-delay: 0.19s !important; }
+
+/* ─── Form inputs — enhanced focus ─── */
+.inp {
+  transition:
+    border-color var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    background   var(--ig-dur-base) var(--ig-ease) !important;
+}
+.inp:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: var(--ig-shadow-glow) !important;
+  outline: none !important;
+}
+.inp:hover:not(:focus) {
+  border-color: rgba(255,255,255,0.15) !important;
+}
+
+.search-input {
+  transition:
+    border-color var(--ig-dur-base) var(--ig-ease),
+    box-shadow   var(--ig-dur-base) var(--ig-ease) !important;
+}
+.search-input:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: var(--ig-shadow-glow) !important;
+  outline: none !important;
+}
+.search-input:hover:not(:focus) {
+  border-color: rgba(255,255,255,0.15) !important;
+}
+
+/* ─── Range slider ─── */
+input[type=range] {
+  transition: opacity var(--ig-dur-fast) var(--ig-ease) !important;
+}
+input[type=range]:hover { opacity: 0.9 !important; }
+input[type=range]::-webkit-slider-thumb {
+  transition: transform var(--ig-dur-fast) var(--ig-ease-spring),
+              box-shadow var(--ig-dur-base) var(--ig-ease) !important;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  transform: scale(1.25) !important;
+  box-shadow: 0 0 0 5px rgba(59,130,246,0.3) !important;
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.1) !important;
+}
+
+/* ─── Search results dropdown ─── */
+.search-results {
+  animation: igSlideDown 0.2s var(--ig-ease-out) both !important;
+  transform-origin: top center !important;
+}
+.sr-item {
+  transition:
+    background var(--ig-dur-fast) var(--ig-ease),
+    padding-left var(--ig-dur-fast) var(--ig-ease) !important;
+}
+.sr-item:hover {
+  padding-left: 16px !important;
+}
+
+/* ─── Live dot — enhanced pulse ─── */
+.ldot {
+  animation: igPulseMetric 2s var(--ig-ease) infinite !important;
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.5) !important;
+}
+
+/* ─── Badge color transitions ─── */
+.badge {
+  transition:
+    background var(--ig-dur-base) var(--ig-ease),
+    color      var(--ig-dur-base) var(--ig-ease) !important;
+}
+
+/* ─── Map container ─── */
+#leaflet-map {
+  transition: box-shadow var(--ig-dur-base) var(--ig-ease) !important;
+}
+#leaflet-map:hover {
+  box-shadow: var(--ig-shadow-lg) !important;
+}
+
+/* ─── City panel slide-in ─── */
+.city-panel {
+  animation: igSlideUp 0.3s var(--ig-ease-out) both !important;
+  transition: box-shadow var(--ig-dur-base) var(--ig-ease) !important;
+}
+
+/* ─── Compare cards ─── */
+.cmp-card {
+  transition:
+    box-shadow   var(--ig-dur-base) var(--ig-ease),
+    border-color var(--ig-dur-base) var(--ig-ease),
+    transform    var(--ig-dur-base) var(--ig-ease) !important;
+  animation: igFadeIn 0.4s var(--ig-ease-out) both !important;
+}
+.cmp-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--ig-shadow-md) !important;
+}
+
+/* ─── Game screens ─── */
+#game-start-screen,
+#game-play-screen,
+#game-result-screen,
+#game-end-screen {
+  animation: igFadeIn 0.35s var(--ig-ease-out) both !important;
+}
+#game-result-banner {
+  animation: igBounceIn 0.4s var(--ig-ease-spring) both !important;
+  transition: background var(--ig-dur-base) var(--ig-ease),
+              color      var(--ig-dur-base) var(--ig-ease) !important;
+}
+#game-final-score {
+  animation: igBounceIn 0.5s var(--ig-ease-spring) 0.1s both !important;
+}
+#game-guess-bar {
+  transition: width 0.12s var(--ig-ease), background 0.2s var(--ig-ease) !important;
+}
+
+/* ─── Shimmer loading skeleton ─── */
+.ig-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: igShimmer 1.5s var(--ig-ease) infinite !important;
+  border-radius: 6px;
+}
+
+/* ─── Tab content transitions ─── */
+[id^="tab-"] {
+  animation: igFadeIn 0.3s var(--ig-ease-out) both !important;
+}
+
+/* ─── Score ring glow on high risk ─── */
+.score-wrap {
+  transition: filter var(--ig-dur-base) var(--ig-ease) !important;
+}
+.score-wrap:hover {
+  filter: drop-shadow(0 0 8px rgba(226,75,74,0.3)) !important;
+}
+
+/* ─── Accessibility: focus-visible rings ─── */
+.tab:focus-visible,
+.ib:focus-visible,
+.sb:focus-visible,
+.abtn:focus-visible,
+.gbtn:focus-visible,
+.expbtn:focus-visible,
+.zone-badge:focus-visible {
+  outline: 2px solid #3b82f6 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.2) !important;
+}
+.inp:focus-visible,
+.search-input:focus-visible {
+  outline: 2px solid #3b82f6 !important;
+  outline-offset: 1px !important;
+}
+
+/* ─── Smooth color transitions on state changes ─── */
+.mc .v, .sc .sv2, .cstat .csv, .sav-big, .score-n {
+  transition: color 0.4s var(--ig-ease) !important;
+}
+
+/* ─── Chart canvas fade-in ─── */
+canvas {
+  animation: igFadeIn 0.5s var(--ig-ease-out) 0.2s both !important;
+}
+
+/* ─── Scrollbar polish ─── */
+.wrap ::-webkit-scrollbar       { width: 5px; height: 5px; }
+.wrap ::-webkit-scrollbar-track { background: transparent; }
+.wrap ::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 3px;
+  transition: background var(--ig-dur-base) var(--ig-ease);
+}
+.wrap ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+/* ─── Mobile responsiveness ─── */
+
+/* Tablet: ≤ 768px */
+@media (max-width: 768px) {
+  .wrap {
+    padding: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .hdr {
+    padding: 12px 14px !important;
+    gap: 8px !important;
+  }
+  .brand-name {
+    font-size: clamp(14px, 4vw, 17px) !important;
+  }
+  .dt-time {
+    font-size: clamp(15px, 4vw, 20px) !important;
+  }
+  .pills {
+    display: none !important; /* hide partner pills on tablet to save space */
+  }
+
+  /* 4-col metric grid → 2×2 */
+  .g4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  /* 2-col grid → single column */
+  .g2 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Tabs: allow wrapping, bigger touch targets */
+  .tabs {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  .tab {
+    flex: 1 1 calc(33% - 4px) !important;
+    min-width: 80px !important;
+    font-size: clamp(10px, 2.5vw, 12px) !important;
+    padding: 8px 4px !important;
+    min-height: var(--ig-touch-min) !important;
+  }
+
+  /* Cards */
+  .card {
+    padding: 14px !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* Sensor grid: 3 → 2 cols */
+  .sg {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  /* City stats grid: 4 → 2 cols */
+  .city-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Map height */
+  #leaflet-map { height: 280px !important; }
+
+  /* Compare search row → stack */
+  #tab-compare .card > div[style*="display:flex"][style*="gap:8px"] {
+    flex-direction: column !important;
+  }
+
+  /* Score ring — slightly smaller */
+  .score-wrap svg { width: 80px !important; height: 80px !important; }
+  .score-n { font-size: clamp(18px, 5vw, 24px) !important; }
+
+  /* Buttons full-width on mobile */
+  .abtn, .gbtn, .expbtn {
+    font-size: clamp(12px, 3vw, 14px) !important;
+    padding: 11px 14px !important;
+  }
+
+  /* Inputs */
+  .inp, .search-input {
+    font-size: clamp(13px, 3.5vw, 15px) !important;
+    padding: 9px 12px !important;
+  }
+
+  /* Sect titles */
+  .sect-title {
+    font-size: clamp(13px, 3.5vw, 15px) !important;
+  }
+
+  /* Game grid */
+  #game-wx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Cost planner savings row */
+  #tab-cost .card div[style*="display:flex"][style*="gap:12px"] {
+    flex-wrap: wrap !important;
+  }
+}
+
+/* Mobile: ≤ 480px */
+@media (max-width: 480px) {
+  .wrap {
+    padding: 10px !important;
+    border-radius: 10px !important;
+  }
+
+  .hdr {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+  .dt-block {
+    text-align: left !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  .dt-time { font-size: clamp(14px, 5vw, 18px) !important; }
+
+  /* 4-col → 2-col stays, but tighter */
+  .g4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  .mc { padding: 11px !important; }
+  .mc .v { font-size: clamp(16px, 5vw, 20px) !important; }
+
+  /* Tabs: 2 per row */
+  .tab {
+    flex: 1 1 calc(50% - 4px) !important;
+    font-size: 11px !important;
+    padding: 9px 6px !important;
+  }
+
+  /* Sensor grid: 2 → 1 col on very small */
+  .sg {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Map */
+  #leaflet-map { height: 240px !important; }
+
+  /* Score ring */
+  .score-wrap svg { width: 72px !important; height: 72px !important; }
+
+  /* Infra type buttons: 2 per row */
+  #tab-predict .card > div[style*="grid-template-columns:repeat(3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Zone badges wrap tighter */
+  .zone-badges { gap: 5px !important; }
+  .zone-badge {
+    font-size: 10px !important;
+    padding: 4px 9px !important;
+  }
+
+  /* Comparison cards stack */
+  #cmp-cards { flex-direction: column !important; }
+
+  /* Game slider number */
+  #game-guess-num { font-size: clamp(22px, 7vw, 28px) !important; }
+
+  /* Reduce card padding */
+  .card { padding: 12px !important; }
+
+  /* Fluid section titles */
+  .sect-title { font-size: clamp(13px, 4vw, 15px) !important; }
+  .h3 { font-size: clamp(9px, 2.5vw, 10px) !important; }
+}
+
+/* ─── Reduced motion: respect user preference ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+
 <style>
 /* ===== INFRAGUARD AI — DARK THEME OVERHAUL ===== */
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -946,6 +1678,11 @@ async function fetchWx(lat,lng){
 }
 
 async function initWeather(){
+  // Show shimmer skeletons while loading
+  ['mt','mh','mw','ms'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.innerHTML='<span class="ig-skeleton" style="display:inline-block;width:48px;height:18px;border-radius:4px">&nbsp;</span>';}
+  });
   const w=await fetchWx(23.5880,58.3829);
   if(w){
     wx=w;S.temp=w.temp;S.hum=w.hum;S.wind=w.wind;S.zone=zoneFromWx(w.temp,w.hum,w.wind);
@@ -959,6 +1696,13 @@ async function initWeather(){
     document.getElementById('sl-h').value=w.hum;document.getElementById('sv-h').textContent=w.hum+'%';
     document.getElementById('sl-w').value=w.wind;document.getElementById('sv-w').textContent=w.wind+' km/h';
     buildZoneBtns();renderPredict();renderSensors();calc();
+    // Animate metric cards on data arrival
+    document.querySelectorAll('.g4 > .mc').forEach((el,i)=>{
+      el.style.animation='none';
+      void el.offsetWidth;
+      el.style.animation='igFadeIn 0.4s cubic-bezier(0,0,0.2,1) '+(0.05+i*0.07)+'s both';
+    });
+    animateRecs();
   }
 }
 
@@ -1160,20 +1904,74 @@ function updateDateTime(){
   document.getElementById('dt-date').textContent=now.toLocaleDateString('en',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
 }
 
-function setI(t){S.infra=t;['road','solar','building','bridge','pipeline'].forEach(x=>{const e=document.getElementById('ib-'+x);if(e)e.classList.toggle('on',x===t);});renderPredict();}
+function setI(t){S.infra=t;['road','solar','building','bridge','pipeline'].forEach(x=>{const e=document.getElementById('ib-'+x);if(e)e.classList.toggle('on',x===t);});renderPredict();animateRecs();}
 function setCR(r){S.costRisk=r;['low','med','high'].forEach(x=>document.getElementById('crl-'+x).classList.toggle('on',x===r));calc();}
 function ot(v){S.temp=parseInt(v);document.getElementById('sv-t').textContent=v+'°C';document.getElementById('mt').textContent=v+'°C';renderPredict();}
 function oh(v){S.hum=parseInt(v);document.getElementById('sv-h').textContent=v+'%';document.getElementById('mh').textContent=v+'%';renderPredict();}
 function ow(v){S.wind=parseInt(v);document.getElementById('sv-w').textContent=v+' km/h';document.getElementById('mw').textContent=v+' km/h';renderPredict();}
-function runAI(){const b=document.querySelector('.abtn');b.textContent='Analysing...';b.disabled=true;setTimeout(()=>{renderPredict();b.textContent='Run AI analysis';b.disabled=false;},600);}
+function runAI(){
+  const b=document.querySelector('#tab-predict .abtn');
+  if(!b)return;
+  b.classList.add('loading');
+  b.textContent='Analysing…';
+  b.disabled=true;
+  setTimeout(()=>{
+    renderPredict();
+    animateRecs();
+    b.classList.remove('loading');
+    b.textContent='Run AI analysis';
+    b.disabled=false;
+    // Pulse the score ring briefly
+    const sw=document.querySelector('.score-wrap');
+    if(sw){sw.style.filter='drop-shadow(0 0 12px rgba(59,130,246,0.5))';setTimeout(()=>{sw.style.filter='';},600);}
+  },700);
+}
 
+/* ── Animate recommendation items on re-render ── */
+function animateRecs(){
+  document.querySelectorAll('#rrec .rec, #src-recs .rec').forEach((el,i)=>{
+    el.style.animation='none';
+    // Force reflow
+    void el.offsetWidth;
+    el.style.animation='';
+    el.style.animationDelay=(0.05+i*0.07)+'s';
+  });
+}
+
+/* ── Tab switch with fade transition ── */
 function sw(name){
   const tabs=['predict','map','search','compare','cost','iot','game'];
-  tabs.forEach(t=>{document.getElementById('tab-'+t).style.display=t===name?'block':'none';});
-  document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('on',tabs[i]===name);});
-  if(name==='map'&&!mapInit)setTimeout(initMap,60);
-  if(name==='cost')calc();
-  if(name==='iot')renderSensors();
+  const current=tabs.find(t=>document.getElementById('tab-'+t).style.display!=='none');
+  if(current===name)return;
+
+  // Fade out current
+  const curEl=current?document.getElementById('tab-'+current):null;
+  if(curEl){
+    curEl.style.transition='opacity 0.18s ease, transform 0.18s ease';
+    curEl.style.opacity='0';
+    curEl.style.transform='translateY(4px)';
+  }
+
+  setTimeout(()=>{
+    tabs.forEach(t=>{
+      const el=document.getElementById('tab-'+t);
+      el.style.display=t===name?'block':'none';
+      el.style.opacity='';
+      el.style.transform='';
+      el.style.transition='';
+    });
+    // Trigger entrance animation on new tab
+    const newEl=document.getElementById('tab-'+name);
+    if(newEl){
+      newEl.style.animation='none';
+      void newEl.offsetWidth;
+      newEl.style.animation='';
+    }
+    document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.toggle('on',tabs[i]===name);});
+    if(name==='map'&&!mapInit)setTimeout(initMap,60);
+    if(name==='cost')calc();
+    if(name==='iot')renderSensors();
+  }, curEl ? 180 : 0);
 }
 
 
